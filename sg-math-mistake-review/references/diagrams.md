@@ -40,8 +40,8 @@ SVG inside `<figure class="diagram">`. The builder rejects SVG that is not well-
 | Main lines | `stroke="#1d2430" stroke-width="2.5"`, `fill="none"` unless shaded |
 | Construction / hidden / auxiliary lines | `stroke="#8a94a6" stroke-dasharray="8,6" stroke-width="2"` |
 | Shaded region | `fill="#dbe9f6"`; second region `#e9f6ef`; third `#e6e6e6` |
-| Unknown / what to find | `fill="#b03a2e"` bold text, usually "?" |
-| Labels | `font-size="26"` (minimum 22 for crowded figures), `fill="#1d2430"`; point letters `font-weight="bold"` |
+| Unknown / what to find | `fill="#b03a2e"` bold text, usually "?" — solution figures only, never in the question figure (the builder rejects it there) |
+| Labels | `font-size="26"` (minimum 22 — the builder rejects smaller), `fill="#1d2430"`; point letters `font-weight="bold"`. Keep ≥ 10 units between labels; the builder rejects overlapping or out-of-bounds labels |
 | Points | `<circle r="4" fill="#1d2430"/>` |
 | Grid (graphs only) | `stroke="#e3e7ee" stroke-width="1"` |
 
@@ -60,21 +60,21 @@ Rules:
 - Braces: a bracket polyline (`points="x1,y+12 x1,y x2,y x2,y+12"`) above or below, label centred on it.
 - Keep `$` amounts as plain text inside SVG (`$45`).
 
-Comparison model (Ali 3 units, Ben 5 units, together $160):
+Comparison model (Mei 4 units, Raj 6 units, together $250):
 
 ```html
-<svg viewBox="0 0 600 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison model: Ali 3 units, Ben 5 units, together $160.">
+<svg viewBox="0 0 600 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison model: Mei 4 units, Raj 6 units, together $250.">
   <g font-size="26" fill="#1d2430">
-    <text x="110" y="72" text-anchor="end">Ali</text>
-    <text x="110" y="152" text-anchor="end">Ben</text>
+    <text x="110" y="72" text-anchor="end">Mei</text>
+    <text x="110" y="152" text-anchor="end">Raj</text>
   </g>
   <g stroke="#1d2430" stroke-width="2.5" fill="#dbe9f6">
-    <rect x="125" y="40" width="70" height="46"/><rect x="195" y="40" width="70" height="46"/><rect x="265" y="40" width="70" height="46"/>
-    <rect x="125" y="120" width="70" height="46"/><rect x="195" y="120" width="70" height="46"/><rect x="265" y="120" width="70" height="46"/>
-    <rect x="335" y="120" width="70" height="46"/><rect x="405" y="120" width="70" height="46"/>
-    <polyline points="490,40 502,40 502,166 490,166" fill="none"/>
+    <rect x="125" y="40" width="58" height="46"/><rect x="183" y="40" width="58" height="46"/><rect x="241" y="40" width="58" height="46"/><rect x="299" y="40" width="58" height="46"/>
+    <rect x="125" y="120" width="58" height="46"/><rect x="183" y="120" width="58" height="46"/><rect x="241" y="120" width="58" height="46"/><rect x="299" y="120" width="58" height="46"/>
+    <rect x="357" y="120" width="58" height="46"/><rect x="415" y="120" width="58" height="46"/>
+    <polyline points="488,40 500,40 500,166 488,166" fill="none"/>
   </g>
-  <text x="512" y="112" font-size="26" font-weight="bold" fill="#1d2430">$160</text>
+  <text x="510" y="112" font-size="26" font-weight="bold" fill="#1d2430">$250</text>
 </svg>
 ```
 
@@ -106,7 +106,7 @@ Right-angled triangle (AB = 6 cm, BC = 8 cm, right angle at B):
 
 ## Coordinate graphs
 
-- Axes with arrowheads (`<polygon>`), labels `x` and `y`, origin `O`; tick marks every unit or every 2/5/10 as fits; tick labels `font-size="20"`.
+- Axes with arrowheads (`<polygon>`), labels `x` and `y`, origin `O`; tick marks every unit or every 2/5/10 as fits; tick labels `font-size="22"`.
 - Compute curve points with code (≥ 40 points for curves), map maths coordinates to SVG with `X = x0 + sx·x`, `Y = y0 − sy·y`, and draw one `<polyline>` or `<path>` per branch (y = k/x has two branches; never join them across the asymptote).
 - Label key points (intercepts, turning point, intersection) with coordinates in plain text, e.g. `(2, −1)`.
 

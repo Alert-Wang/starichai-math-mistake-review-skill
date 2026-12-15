@@ -66,6 +66,8 @@ English terms verified against the MOE 2021 syllabus where they appear there; ro
 | 找规律 | **look for a pattern** | S14, S15 |
 | 尝试法 / 猜测验证 | **guess and check** | S8, S15 |
 | 前后对比 | **before-after (concept)** | S8 |
+| 变化的比（前后两个比） | **changing ratio**: removed from the P6 syllabus from 2026 | S10 |
+| 不变量（某人的量没变） | **unchanged quantity** ("Ali's money did not change") | * |
 | 和差问题 / 和倍 / 差倍 | sum and difference / sum and multiple / difference and multiple (solved with **comparison models**) | * |
 | 不变量（和不变/差不变） | **constant total / constant difference** | * |
 | 归一 | **unitary method** (find 1 unit) | * |

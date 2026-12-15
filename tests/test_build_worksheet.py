@@ -145,6 +145,48 @@ class CheckBodyTest(unittest.TestCase):
         body = self.good.replace('<text x="365" y="166">remainder</text>', '<text x="365" y="260">remainder</text>')
         self.assertIn("outside its viewBox", self.problems_for(body))
 
+    def test_check_box_rules(self):
+        header_end = self.good.index("</header>") + len("</header>")
+        good_check = '<div class="check"><p>\u26a0 For the adult: I read the last amount as $45.</p></div>'
+        ok = self.good[:header_end] + good_check + self.good[header_end:]
+        self.assertEqual(bw.check_body(ok), [])
+        bad_prefix = ok.replace("\u26a0 For the adult:", "Note:")
+        self.assertIn("must start with", self.problems_for(bad_prefix))
+        misplaced = self.good.replace("</section>\n\n<section id=\"topic\">",
+                                      "</section>\n" + good_check + "\n<section id=\"topic\">", 1)
+        self.assertIn("must come before the question", self.problems_for(misplaced))
+
+    def test_wrong_key_needs_child_line(self):
+        header_end = self.good.index("</header>") + len("</header>")
+        key_check = '<div class="check"><p>\u26a0 For the adult: the answer key says $540; it is wrong.</p></div>'
+        body = self.good[:header_end] + key_check + self.good[header_end:]
+        self.assertIn("add one calm line", self.problems_for(body))
+        fixed = body.replace('<p class="answer">She had $180 at first.</p>',
+                             '<p class="answer">She had $180 at first.</p><p>Your answer key says $540. That takes 2/3 of the whole, so it is not right.</p>')
+        self.assertEqual(bw.check_body(fixed), [])
+
+    def test_red_mark_in_question_figure(self):
+        fig = '<figure class="diagram"><svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg"><text x="300" y="100" font-size="26" fill="#b03a2e">?</text></svg></figure>'
+        body = self.good.replace("</div>\n</section>", "</div>\n" + fig + "\n</section>", 1)
+        self.assertIn('question figure has a red "?"', self.problems_for(body))
+
+    def test_multi_part_needs_answer_per_part(self):
+        sec = bw.check_body(example_bodies()[1])
+        self.assertEqual(sec, [])
+        body = example_bodies()[1].replace('<p class="answer">BC = 8.75 cm (3 s.f.)</p>', "<p>BC = 8.75 cm</p>")
+        self.assertIn("has 2 parts but the solution has 1", "\n".join(bw.check_body(body)))
+
+    def test_overlapping_labels(self):
+        body = self.good.replace('<text x="235" y="95">shoes</text>', '<text x="245" y="95">shoes</text><text x="250" y="97">bag</text>')
+        self.assertIn("overlapping", self.problems_for(body))
+
+    def test_forbidden_personal_details(self):
+        body = self.good.replace("<p>Skill tested:", "<p>Tan Wei Ling, 6E. Skill tested:")
+        out = "\n".join(bw.check_body(body, ["tan wei ling", " 6E", "Rosewood"]))
+        self.assertIn('"tan wei ling"', out)
+        self.assertIn('"6E"', out)
+        self.assertNotIn("Rosewood", out)
+
     def test_unclosed_tag(self):
         body = self.good.replace("</details>", "", 1)
         out = self.problems_for(body)
@@ -195,6 +237,19 @@ class BuildTest(unittest.TestCase):
         with_maths = bw.build_page("T", "<p>\\(x\\)</p>")
         self.assertIn("katex.min.js", with_maths)
         self.assertNotIn("<!--KATEX", with_maths)
+
+    def test_preview_written_with_solutions_open(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            body_path = Path(tmp) / "body.html"
+            body_path.write_text(example_body(), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                code = bw.main(["--title", "Pre view", "--body", str(body_path), "--out-dir", tmp, "--preview",
+                                "--forbid", "Tan Wei Ling,6E"])
+            self.assertEqual(code, 0)
+            preview = (Path(tmp) / "pre-view.preview.html").read_text(encoding="utf-8")
+            self.assertNotIn("<details>", preview)
+            self.assertIn("<details open>", preview)
+            self.assertIn("width: 390px", preview)
 
     def test_slug_fallback_for_non_ascii_title(self):
         self.assertTrue(bw.slugify("分数应用题").startswith("review-sheet-"))

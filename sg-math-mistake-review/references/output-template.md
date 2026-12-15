@@ -8,15 +8,21 @@ You write only the **body fragment**. `scripts/build_worksheet.py` checks it and
 
 | # | Element | Required | What goes in it |
 |---|---------|----------|-----------------|
-| – | `<header class="sheet-meta">` | yes | 2–3 `<p class="tag">` chips: level (e.g. `Primary 5 · Standard Maths`, `Sec 3 · G3 Maths`, `Sec 4 · G3 A-Math`), strand · topic, and paper/marks if known |
+| – | `<header class="sheet-meta">` | yes | 2–3 `<p class="tag">` chips: level (e.g. `Primary 5 · Standard Maths`, `Sec 3 · G3 Maths`, `Sec 4 · G3 A-Math`), strand · topic (`Real-world contexts · Compound interest` for the cross-strand finance/real-world section), and marks or paper type if known. Never the school name or a school-named paper title. |
 | – | `<div class="check">` | only when needed | Starts with "⚠ For the adult:"; 1–3 short English sentences on what to check: unreadable parts, an assumption you made, the answer key disagreeing with your verified answer, level unclear, topic no longer in the syllabus. Never hide these. |
 | 1 | `<section id="question">` | yes | The question restated in a `<div class="question-box">`, faithful to the photo (fix OCR slips, never change meaning or numbers). Marks as `<span class="marks">[3]</span>`. Diagram in `<figure class="diagram">` if the original has one or the question can't be followed without it. |
 | 2 | `<section id="topic">` | yes | Syllabus strand → topic → sub-topic in MOE wording, then one line "Skill tested: …". |
-| 3 | `<section id="diagnosis">` | yes | **What went wrong.** If the child's working is visible: quote their answer, point to the exact step, explain the misconception in plain words inside `<div class="oops">` (one `oops` box per part that went wrong; say which parts were right). If not visible: heading text "Common traps" and the 2 most likely mistakes for this question. Kind tone: never "careless", "silly", "lazy". |
+| 3 | `<section id="diagnosis">` | yes | **What went wrong.** If the child's working is visible: quote their answer, point to the exact step, explain the misconception in plain words inside `<div class="oops">` (one `oops` box per part that went wrong). After the boxes, a plain `<p>` saying what the child did well, if anything. Diagnose only from what they wrote: no invented reasons. If not visible: heading text "Common traps" and the 2 most likely mistakes for this question. Kind tone: never "careless", "silly", "lazy". |
 | 4 | `<section id="insight">` | yes | `<p class="insight">` — 1–2 sentences: the one idea that unlocks the question. |
 | 5 | `<section id="solution">` | yes | Full worked solution in Singapore exam style (see `presentation.md`): model drawing first for primary word problems; `<ol class="working">`, one idea per line; geometry reasons in `<span class="reason">(…)</span>`; finish with `<p class="answer">`. Multi-part questions: an `<h3>(a)</h3>` + working + `<p class="answer">` per part. Word problems end with an answer sentence with units. If the answer key was wrong, end with one calm line saying so. |
 | 6 | `<section id="practice">` | yes | Exactly 2 `<article class="practice-q">`, each: `<h3>`, question, marks, diagram if needed, and a `<details><summary>Show solution</summary> … <p class="answer">…</p></details>`. |
 | 7 | `<section id="parent-note" lang="zh-Hans">` | optional | Chinese note for the parent (see SKILL.md). Never mixed into the child's sections. |
+
+Check box markup (directly under the header, only when needed):
+
+```text
+<div class="check"><p>⚠ For the adult: The answer key gives $540. The verified answer is $180; the key seems to take 2/3 of the whole instead of the remainder.</p></div>
+```
 
 ## Formatting rules
 

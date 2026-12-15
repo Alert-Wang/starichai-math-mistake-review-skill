@@ -32,14 +32,17 @@ child hasn't learnt does more harm than no sheet, so the checks below are not op
 3. **Solve and verify** the question (Verification, below). Compare with the answer key if there is one.
 4. **Diagnose** the child's mistake from their working: the exact step and the misconception behind it.
 5. **Write two practice questions** of the same skill and difficulty (Verification, below).
-6. **Draw the diagrams** that `references/diagrams.md` ("When to draw") calls for.
+6. **Draw the diagrams** that `references/diagrams.md` ("When to draw") calls for. The question figure
+   reproduces the original exactly: no added "?", arcs or highlights (those go in solution figures).
 7. **Write the body** exactly as in `references/output-template.md`, save it as `body.html` in the
    output folder (the working directory, or one the operator named), and build it with the script in
    this skill's folder (use `python3`; fall back to `python`):
-   `python3 <this skill's folder>/scripts/build_worksheet.py --title "<topic-based title>" --body body.html --out-dir <output folder>`
+   `python3 <this skill's folder>/scripts/build_worksheet.py --title "<topic-based title>" --body body.html --out-dir <output folder> --forbid "<name>,<class>,<school>"`
+   (`--forbid` lists the personal details you saw in the photo; the build fails if any appears on the sheet).
    If it prints `NOT BUILT`, fix every listed problem and run it again. Never hand over a sheet the
    builder rejected. Without a shell, output the body and say it was not machine-checked.
-   If you can open the page in a browser, look at it at phone width (about 390 px) before handing it over.
+   If you can open the page in a browser, add `--preview` and look at the `.preview.html` copy (390 px
+   wide, every solution open) before handing the sheet over.
 8. **Reply to the operator** in their language: the file (a download/attachment in a chat app, the
    path on a computer), a two-line summary (mistake + key idea), and every ⚠ item, or "nothing needs
    checking". If the operator wrote in Chinese, reply in Chinese; the sheet stays English.
@@ -56,10 +59,15 @@ map directly, with no ⚠ needed: Express → G3, N(A) → G2, N(T) → G1. Othe
 | Logarithms, surds as main topic, binomial expansion, trigonometric identities, differentiation/integration, "Additional Mathematics" | Secondary A-Math | `references/secondary-math.md` (A-Math part) |
 
 - Primary P5–P6: Standard vs Foundation Mathematics differ; default to Standard unless the paper says Foundation.
-- **Outdated material.** Assessment books and papers from before 2026 (primary) can contain topics that
-  are no longer in the syllabus (speed, changing ratio, 8-point compass). Still solve the question with
-  methods the child knows, say in the `check` box that the topic is no longer in the current syllabus,
-  and do not set practice questions on it: practise the nearest current skill instead.
+- **Outdated material.** Older assessment books and papers (primary, before 2026) can contain topics
+  that are no longer in the syllabus: speed (distance–time–speed), changing ratio, 8-point compass.
+  "Changing ratio" means a ratio is given before a change **and a different ratio is given after it**
+  ("…the ratio became 4 : 3"). A question whose after-state is only "the same amount" or a stated
+  difference is ratio + difference, which is current: do not flag it.
+  For a truly outdated topic: solve it with methods the child knows; in the `check` box write softly,
+  e.g. "⚠ For the adult: this type of question (speed) seems to be from older material; it is no longer
+  in the current P6 syllabus, so the school may not test it."; and base the practice questions on the
+  nearest current skill that keeps the same trap (e.g. a rate question instead of a speed question).
 - Secondary: G1 / G2 / G3 differ in content; default to G3 for O-Level/SEC-style papers and say so in the `check` box when you assumed it.
 - If the level is still unclear, ask the operator one question ("Which level is your child in?"). If you cannot ask, pick the lowest level the question fits and say so.
 
@@ -78,11 +86,13 @@ Always also read `references/presentation.md` (Singapore conventions) and `refer
 4. **Every number verified** (below). Never present an unverified answer as correct.
 5. **The answer key can be wrong.** If your verified answer differs from the key, show your answer,
    say so in the `check` box, and add one calm line at the end of the worked solution for the child:
-   "Your answer key says $798.47. That comes from using 2.5% for every half-year, so it is not right."
+   "Your answer key says 36. That comes from adding the 12 instead of taking it away, so it is not right."
+   The builder refuses a sheet whose `check` box mentions the key when the solution does not.
    The child has probably seen the key; leaving it unexplained confuses them.
 6. **Child-safe and kind.** Encouraging, specific, never "careless", "silly" or "lazy". No personal
-   data on the sheet: leave out the child's name, class, school and index number even if the photo
-   shows them.
+   data on the sheet: leave out the child's name, class, school, index number and school-named paper
+   titles even if the photo shows them (pass them to `--forbid`). Using the child's first name in the
+   chat reply to the operator is fine.
 
 ## Verification
 
@@ -95,13 +105,14 @@ Do all of this before writing the sheet.
   method and then checking by substituting the answer back into the story) and compare.
 - **Practice questions.** Practice 1 is a close twin: same structure and the same trap, new numbers
   and story. Practice 2 tests the same skill with one twist (asks for a different quantity, or runs
-  the other way, e.g. given the angle at the circumference find the angle at the centre), never harder.
+  the other way, e.g. given the total find one part instead of given one part find the total), never harder.
   Design backwards where the answer should be "nice": pick the answer first (whole numbers or simple
   fractions in primary, whole-degree angles or simple values in secondary), build the question, then
   solve it again from the question text alone. Where the original rounds (money to the cent, 3 s.f.),
   design forwards and verify. Check that the data are consistent, the answer is unique, the context
   is realistic in Singapore (prices in $, metric units, local names and places) and every number is
-  inside the level's limits (`primary-psle.md` §2.9 for no-calculator primary items).
+  inside the level's limits. Primary: unless the original is clearly a Paper 2 (calculator) question,
+  keep practice arithmetic inside the no-calculator limits of `primary-psle.md` §2.9.
 - If anything still disagrees, fix it or put it in the `check` box; never smooth it over.
 
 ## The sheet
@@ -115,8 +126,9 @@ Sections, in order (details and full examples in `references/output-template.md`
 5. **Worked solution** — Singapore exam presentation, ending with the answer (and an answer sentence for word problems).
 6. **Try these** — two practice questions with solutions hidden in `<details>`.
 7. **家长笔记 (optional)** — add when the operator writes in Chinese or asks for it: 3–4 short Chinese
-   bullets on the cause of the error, how to practise at home the Singapore way, and the key English
-   terms with Chinese glosses (`references/terminology.md`). Never put Chinese in the child's sections.
+   bullets (at most 5) on the cause of the error, how to practise at home the Singapore way, the key
+   English terms with Chinese glosses (`references/terminology.md`), and the ⚠ points in Chinese if any.
+   Never put Chinese in the child's sections.
 
 The ⚠ `check` box (only when needed) sits under the header. It is for the adult but printed on the
 child's sheet: start it with "⚠ For the adult:", keep it to 1–3 short English sentences, and repeat

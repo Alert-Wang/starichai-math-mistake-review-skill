@@ -28,7 +28,7 @@ TEMPLATE = SKILL_DIR / "assets" / "template.html"
 
 REQUIRED_SECTIONS = ["question", "topic", "diagnosis", "insight", "solution", "practice"]
 PRACTICE_COUNT = 2
-MIN_SVG_FONT = 20  # user units in a 600-wide viewBox; smaller is unreadable on a phone
+MIN_SVG_FONT = 22  # user units in a 600-wide viewBox (~13 px on a phone); smaller is unreadable
 VOID_TAGS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
     "link", "meta", "source", "track", "wbr",
@@ -83,6 +83,58 @@ class _BalanceChecker(HTMLParser):
             self.errors.append("<%s> not closed before </%s> at line %d" % (top, tag, self.getpos()[0]))
 
 
+def _label_boxes(root):
+    """Approximate boxes of <text> labels (inherited font-size/text-anchor; transforms are skipped)."""
+    boxes = []
+
+    def walk(node, inherited):
+        attrs = dict(inherited)
+        for key in ("font-size", "text-anchor"):
+            if node.get(key):
+                attrs[key] = node.get(key)
+        if node.get("transform"):
+            return
+        tag = node.tag.split("}")[-1]
+        if tag == "text":
+            text = "".join(node.itertext()).strip()
+            try:
+                x, y = float(node.get("x")), float(node.get("y"))
+                size = float(re.sub(r"[^0-9.]", "", attrs.get("font-size", "16")) or 16)
+            except (TypeError, ValueError):
+                return
+            width = 0.58 * size * max(len(text), 1)
+            anchor = attrs.get("text-anchor", "start")
+            left = x - width / 2 if anchor == "middle" else (x - width if anchor == "end" else x)
+            boxes.append((text, left, y - 0.72 * size, left + width, y + 0.18 * size))
+            return
+        for child in node:
+            walk(child, attrs)
+
+    walk(root, {})
+    return boxes
+
+
+def _label_problems(root):
+    problems = []
+    box = (root.get("viewBox") or "").replace(",", " ").split()
+    try:
+        x0, y0, w, h = (float(v) for v in box)
+    except ValueError:
+        return problems
+    boxes = _label_boxes(root)
+    for text, l, t, r, b in boxes:
+        if l < x0 - 2 or t < y0 - 2 or r > x0 + w + 2 or b > y0 + h + 2:
+            problems.append('has label "%s" running outside its viewBox' % text[:20])
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            a, c = boxes[i], boxes[j]
+            overlap_w = min(a[3], c[3]) - max(a[1], c[1])
+            overlap_h = min(a[4], c[4]) - max(a[2], c[2])
+            if overlap_w > 3 and overlap_h > 3:
+                problems.append('has labels "%s" and "%s" overlapping' % (a[0][:15], c[0][:15]))
+    return problems
+
+
 def _check_svgs(body):
     problems = []
     for i, match in enumerate(SVG_BLOCK_RE.finditer(body), 1):
@@ -105,20 +157,7 @@ def _check_svgs(body):
             problems.append("%s contains LaTeX; SVG labels must be plain text (e.g. 30°, √2, x²)" % label)
         if not list(root):
             problems.append("%s is empty" % label)
-        box = (root.get("viewBox") or "").replace(",", " ").split()
-        if len(box) == 4:
-            try:
-                x0, y0, w, h = (float(v) for v in box)
-            except ValueError:
-                x0 = y0 = w = h = None
-            if w:
-                for attrs in TEXT_XY_RE.findall(block):
-                    xm = re.search(r"\sx\s*=\s*[\"']([-0-9.]+)[\"']", attrs)
-                    ym = re.search(r"\sy\s*=\s*[\"']([-0-9.]+)[\"']", attrs)
-                    if xm and ym:
-                        x, y = float(xm.group(1)), float(ym.group(1))
-                        if not (x0 <= x <= x0 + w and y0 < y <= y0 + h):
-                            problems.append("%s has a label at (%g, %g) outside its viewBox" % (label, x, y))
+        problems.extend("%s %s" % (label, msg) for msg in _label_problems(root))
         small = sorted({float(v) for v in FONT_SIZE_RE.findall(block) if float(v) < MIN_SVG_FONT})
         if small:
             problems.append("%s uses font-size %s; minimum is %d so labels stay readable on a phone"
@@ -133,7 +172,6 @@ def _check_svgs(body):
 KATEX_BLOCK_RE = re.compile(r"<!--KATEX-->.*?<!--/KATEX-->\n?", re.S)
 CJK_RE = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 UNKIND_RE = re.compile(r"\b(careless|carelessly|silly|lazy|stupid|dumb|obviously)\b", re.I)
-TEXT_XY_RE = re.compile(r"<text\b([^>]*)>", re.I)
 ANSWER_RE = re.compile(r"<p\b[^>]*class\s*=\s*[\"'][^\"']*\banswer\b", re.I)
 
 
@@ -142,11 +180,19 @@ def _section(body, name):
     return m.group(0) if m else ""
 
 
-def check_body(body):
-    """Return a list of human-readable problems; empty means the body is fine."""
+def check_body(body, forbid=()):
+    """Return a list of human-readable problems; empty means the body is fine.
+
+    forbid: strings (e.g. the child's name, class, school seen in the photo) that must not appear.
+    """
     problems = []
     if not body or not body.strip():
         return ["body is empty"]
+    visible = html.unescape(re.sub(r"<[^>]+>", " ", body))  # text only: attribute values like #e6e6e6 don't count
+    for item in forbid:
+        item = item.strip()
+        if item and re.search(r"(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % re.escape(item), visible, re.I):
+            problems.append('personal detail "%s" appears on the sheet; remove it' % item)
 
     for name in REQUIRED_SECTIONS:
         if not re.search(r"<section\b[^>]*\bid\s*=\s*[\"']%s[\"']" % name, body, re.I):
@@ -178,6 +224,29 @@ def check_body(body):
         problems.append("sections are out of order; use: " + ", ".join(REQUIRED_SECTIONS))
     if not re.search(r"<header\b[^>]*class\s*=\s*[\"'][^\"']*sheet-meta", body, re.I):
         problems.append('missing <header class="sheet-meta"> with the level/topic tags')
+
+    check = re.search(r"<div\b[^>]*class\s*=\s*[\"'][^\"']*\bcheck\b[^\"']*[\"'][^>]*>(.*?)</div\s*>", body, re.I | re.S)
+    if check:
+        text = re.sub(r"<[^>]+>", "", check.group(1)).strip()
+        if not text.startswith("\u26a0 For the adult"):
+            problems.append('the check box must start with "\u26a0 For the adult:"')
+        question_at = re.search(r"<section\b[^>]*\bid\s*=\s*[\"']question[\"']", body, re.I)
+        if question_at and check.start() > question_at.start():
+            problems.append("the check box must come before the question section (under the header)")
+
+    question = _section(body, "question")
+    if re.search(r"<text\b[^>]*fill\s*=\s*[\"']#b03a2e[\"']", question, re.I):
+        problems.append('the question figure has a red "?" or highlight; reproduce the original figure only')
+    if check and re.search(r"answer key|\bkey\b", check.group(1), re.I):
+        if not re.search(r"\bkey\b", _section(body, "solution"), re.I):
+            problems.append("the check box says the answer key disagrees; add one calm line about it "
+                            "for the child at the end of the worked solution")
+    parts = set(re.findall(r"\(([a-e])\)\s*(?:<[^>]+>\s*)*[A-Z]", re.sub(r"<svg\b.*?</svg\s*>", "", question,
+                                                                       flags=re.I | re.S)))
+    solution_answers = len(ANSWER_RE.findall(_section(body, "solution")))
+    if len(parts) >= 2 and solution_answers < len(parts):
+        problems.append("the question has %d parts but the solution has %d <p class=\"answer\">; give one per part"
+                        % (len(parts), solution_answers))
 
     child_part = re.sub(r"<section\b[^>]*\bid\s*=\s*[\"']parent-note[\"'].*?</section\s*>", "", body,
                         flags=re.I | re.S)
@@ -243,6 +312,12 @@ def build_page(title, body, lang="en"):
     return page.replace("{{BODY}}", body.strip())
 
 
+def preview_page(page):
+    """Phone-width copy with every <details> open, for screenshots (browsers often refuse windows < 500 px)."""
+    page = re.sub(r"<details\b(?![^>]*\bopen\b)", "<details open", page)
+    return page.replace("</style>", "  html, body { width: 390px; overflow-x: hidden; }\n</style>", 1)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Check and build a Singapore maths review sheet (HTML).")
     parser.add_argument("--title", required=True, help="Sheet title, e.g. 'Fraction of a remainder (before and after)'")
@@ -251,6 +326,10 @@ def main(argv=None):
     parser.add_argument("--filename", help="Output file name (default: made from the title)")
     parser.add_argument("--lang", default="en", help="Page language (default: en)")
     parser.add_argument("--check-only", action="store_true", help="Only check the body; write nothing")
+    parser.add_argument("--forbid", default="",
+                        help="Comma-separated personal details from the photo (name, class, school) that must not appear")
+    parser.add_argument("--preview", action="store_true",
+                        help="Also write <name>.preview.html: 390 px wide with every solution open, for a screenshot")
     args = parser.parse_args(argv)
 
     try:
@@ -259,7 +338,8 @@ def main(argv=None):
         print("Error reading body: %s" % exc, file=sys.stderr)
         return 2
 
-    problems = check_body(body)
+    forbid = [s for s in args.forbid.split(",") if s.strip()]
+    problems = check_body(body, forbid)
     if not args.title.strip():
         problems.append("title is empty")
     if problems:
@@ -278,11 +358,17 @@ def main(argv=None):
     try:
         out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / filename
-        out_path.write_text(build_page(args.title, body, args.lang), encoding="utf-8")
+        page = build_page(args.title, body, args.lang)
+        out_path.write_text(page, encoding="utf-8")
+        if args.preview:
+            preview_path = out_dir / (filename[:-len(".html")] + ".preview.html")
+            preview_path.write_text(preview_page(page), encoding="utf-8")
     except OSError as exc:
         print("Error writing page: %s" % exc, file=sys.stderr)
         return 2
     print("Built: %s" % out_path)
+    if args.preview:
+        print("Preview (390 px, solutions open): %s" % preview_path)
     return 0
 
 

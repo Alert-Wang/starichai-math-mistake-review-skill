@@ -9,6 +9,8 @@ practice solutions. Level-specific scope lives in `primary-psle.md` and `seconda
 - Name the mistake precisely and kindly: "You took \(\frac{2}{3}\) of the whole, but the question says
   \(\frac{2}{3}\) of the remainder." Never "careless", "silly", "lazy", "easy", "obviously".
 - Praise what was right when it was: "Your first step was correct."
+- Diagnose only from what the child actually wrote. If they gave no reason, do not credit or assume
+  one: "It looks like you…" / "You may have thought…".
 - No emojis in the child's sections except ✓ in checks.
 
 ## Working layout (both levels)
@@ -16,11 +18,13 @@ practice solutions. Level-specific scope lives in `primary-psle.md` and `seconda
 - Show every step that would earn a method mark; one idea per line in `<ol class="working">`.
 - Write the operation and the result: `4 units = 4 × $45 = $180`, not just `$180`.
 - Equals signs only between equal things. Never chain unrelated results
-  (wrong: `36 ÷ 2 = 18 × 3 = 54`; right: two lines).
+  (wrong: `45 ÷ 3 = 15 × 4 = 60`; right: two lines).
 - Units on every quantity in word problems; final answer with units.
 - Word problems end with an **answer sentence** that answers the question asked:
-  "She had $180 at first." / "Ali had $54."
-- Show a **check** line when it is quick (substitute the answer back into the story).
+  "She had $180 at first." / "Mei had $72 more than Raj."
+- Show a **check** line when it is quick (substitute the answer back into the story). A check must not
+  show rounded in-between values the child might re-key (they drift: a chain of 2-d.p. amounts can end
+  1 cent off). Describe the keystrokes instead ("press × 1.015 four times") and show only the end value.
 
 ### Primary-only rules (school handbooks, `primary-psle.md` §5)
 
@@ -28,7 +32,8 @@ practice solutions. Level-specific scope lives in `primary-psle.md` and `seconda
 - **Never write a fraction equal to a quantity.** Wrong: `2/5 = $12` (2/5 is 0.4). Right: `2 units = $12`
   or `2/5 of the money → $12`.
 - Units-and-parts lines: `6 units = 282` → `1 unit = 282 ÷ 6 = 47` → `4 units = 4 × 47 = 188`. Write
-  "units" in full (not "u"/"p").
+  "units" in full (not "u"/"p"). Use `=` between units and amounts; use `→` only to link a description
+  or fraction to an amount (`Ali → 3 units`, `2/5 of the money → $12`).
 - Algebra only at P6 Standard and only as an optional check (one unknown, whole-number coefficients).
 - Name the heuristic when it helps the child: "draw a model", "work backwards", "make a supposition",
   "guess and check", "make a list", "look for a pattern".
@@ -59,7 +64,7 @@ practice solutions. Level-specific scope lives in `primary-psle.md` and `seconda
   well and works offline. Use LaTeX where it is needed: fractions, algebra, indices, surds.
 - Inside LaTeX, `%` starts a comment and silently cuts the formula: write `\%`, or keep the
   percentage outside the maths (`2.5% ÷ 2 = 1.25%` as plain text). The builder rejects a bare `%` in maths.
-- Money inside LaTeX: write the number only (`\(5000(1.0125)^6\)`) and put `$` in the surrounding
+- Money inside LaTeX: write the number only (`\(2400(1.015)^4\)`) and put `$` in the surrounding
   text, or use `\$` inside the maths. Never a bare `$` inside `\( \)`.
 
 ## Secondary: official answer rules, notation, marking, geometric reasons
@@ -99,7 +104,7 @@ From the 2027 SEC syllabuses K310/K341 (sources in `secondary-math.md` §8).
   - Whole marks only.
 - **Implications for the solver** [unverified practice, consistent with the rules above]:
   - Show the method line that earns M1 before the numerical answer. For a bare final answer in a multi-mark question, M1 is lost if the answer is wrong.
-  - Avoid premature rounding: keep full calculator values (at least 5 s.f., and enough digits to fix the last required place, e.g. cents on amounts in the thousands) and round only at the end. Show intermediate values as `5386.915…`. Rounding mid-way typically costs the A mark.
+  - Avoid premature rounding: keep full calculator values (at least 5 s.f., and enough digits to fix the last required place, e.g. cents on amounts in the thousands) and round only at the end. Show intermediate values as `2547.272…`. Rounding mid-way typically costs the A mark.
   - "Show that" or "prove" questions require every step, ending exactly at the given result; a calculator-only check gets 0.
   - "Explain" or "justify" (AO3) needs a sentence with numbers, e.g. "Since 0.35 > 0.3, Plan A is cheaper."
   - Money: give 2 d.p. (cents), or to the nearest dollar if asked. Exact forms (fractions, surds, π) are generally acceptable unless a decimal accuracy is asked for.
