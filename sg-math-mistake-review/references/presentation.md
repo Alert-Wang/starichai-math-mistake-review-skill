@@ -8,7 +8,8 @@ practice solutions. Level-specific scope lives in `primary-psle.md` and `seconda
 - Talk to the child as "you". Short sentences. P1–P3: ≤ 12 words a sentence where possible.
 - Name the mistake precisely and kindly: "You took \(\frac{2}{3}\) of the whole, but the question says
   \(\frac{2}{3}\) of the remainder." Never "careless", "silly", "lazy", "easy", "obviously".
-- Praise what was right when it was: "Your first step was correct."
+- Praise what was right when it was, quoting the written step: "Your first line, 7 − 2x > 3x − 8 →
+  −5x > −15, is correct." Not what they "knew" or "thought".
 - Diagnose only from what the child actually wrote. If they gave no reason, do not credit or assume
   one: "It looks like you…" / "You may have thought…". If the working allows two readings, name the
   more likely one with "It looks like…" and make sure the correction fixes both.
@@ -34,6 +35,8 @@ practice solutions. Level-specific scope lives in `primary-psle.md` and `seconda
 - Order: model → equation → working → **answer statement** ("Model, Equation, Working, Answer, Statement").
 - **Never write a fraction equal to a quantity.** Wrong: `2/5 = $12` (2/5 is 0.4). Right: `2 units = $12`
   or `2/5 of the money → $12`.
+- Percentages work like fractions: `80% → $40`, then `10% → $5`, `100% → $50`, or with units
+  (`4 units = $40`).
 - Units-and-parts lines: `6 units = 282` → `1 unit = 282 ÷ 6 = 47` → `4 units = 4 × 47 = 188`. Write
   "units" in full (not "u"/"p"). Use `=` between units and amounts; use `→` only to link a description
   or fraction to an amount (`Ali → 3 units`, `2/5 of the money → $12`).
@@ -74,10 +77,13 @@ practice solutions. Level-specific scope lives in `primary-psle.md` and `seconda
   well and works offline. Use LaTeX where it is needed: fractions, algebra, indices, surds.
 - Inside LaTeX, `%` starts a comment and silently cuts the formula: write `\%`, or keep the
   percentage outside the maths (`2.5% ÷ 2 = 1.25%` as plain text). The builder rejects a bare `%` in maths.
-- Inequality signs inside maths: write `\lt` / `\gt` / `\le` / `\ge` (or `&lt;` `&gt;`), never a raw
+- Inequality signs inside maths: write `\lt` / `\gt` / `\leqslant` / `\geqslant` (slanted ⩽ ⩾, the
+  Singapore/Cambridge print style; `\le` `\ge` are acceptable), or `&lt;` `&gt;`; never a raw
   `<` or `>` — in the HTML source `\(a<b\)` makes `<b` an HTML tag. The builder rejects raw `<` in maths.
 - Keep inline maths short and wrap it in braces so phones don't break it in the middle:
   `\({b^2 - 4ac \lt 0}\)`. Anything longer than about 25 characters goes in display maths `\[ … \]`.
+  Short plain-text comparisons break too ("17 − 18 = −1"): put them in `\({…}\)` or join with `&nbsp;`,
+  and attach ticks with `&nbsp;✓`.
 - Money inside LaTeX: write the number only (`\(2400(1.015)^4\)`) and put `$` in the surrounding
   text, or use `\$` inside the maths. Never a bare `$` inside `\( \)`.
 

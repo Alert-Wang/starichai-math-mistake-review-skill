@@ -31,7 +31,9 @@ child hasn't learnt does more harm than no sheet, so the checks below are not op
    use must be inside that level's syllabus.
 3. **Solve and verify** the question (Verification, below). Compare with the answer key if there is one.
 4. **Diagnose** the child's mistake from their working: the exact step and the one misconception behind
-   it. Praise or credit only steps you can point to in the photo. No side-remarks that suggest a
+   it. Praise or credit only steps you can point to in the photo — never a belief inferred from the
+   size or direction of the answer ("you were right that it is more than $40"). A step you reconstruct
+   ("you divided by −5") gets "It looks like…" and, if there is one, the other likely reading. No side-remarks that suggest a
    different explanation for the same error (e.g. "that would be true in a parallelogram" when it
    would not be).
 5. **Write two practice questions** of the same skill and difficulty (Verification, below).
@@ -42,13 +44,16 @@ child hasn't learnt does more harm than no sheet, so the checks below are not op
    this skill's folder (use `python3`; fall back to `python`):
    `python3 <this skill's folder>/scripts/build_worksheet.py --title "<topic-based title>" --body body.html --out-dir <output folder> --forbid "<name>,<class>,<school>"`
    (`--forbid` lists the personal details you saw in the photo, written with their context so they
-   cannot match maths, e.g. `Lim Jia Hui,5 Kindness,Index No: 17,(21)`; never a bare short number;
-   the build fails if any appears on the sheet. A paper label without the school name, e.g. "P5 WA2",
-   may stay).
+   cannot match maths, e.g. `Lim Jia Hui (21),Lim Jia Hui,5 Kindness,Index No: 17`; never a bare
+   short number, class code or surname on its own ("Tan" would block tan θ); the build fails if any
+   appears on the sheet. The paper's own label is not needed on the sheet).
    If it prints `NOT BUILT`, fix every listed problem and run it again. Never hand over a sheet the
-   builder rejected. Without a shell, output the body and say it was not machine-checked.
+   builder rejected. It also prints `TEST THESE GENERAL STATEMENTS`: go through every line (Verification,
+   below), fix or delete what fails, and rebuild. Without a shell, output the body and say it was not machine-checked.
    If you can open the page in a browser, add `--preview` and look at the `.preview.html` copy (390 px
-   wide, every solution open) before handing the sheet over.
+   wide, every solution open) before handing the sheet over. Headless: Chrome `--headless=new
+   --window-size=500,6000 --screenshot=… <preview file>` (tall enough for the whole page; needs internet
+   for the maths).
 8. **Reply to the operator** in their language: the file (a download/attachment in a chat app, the
    path on a computer), a short summary (the mistake per part + the key idea), and every ⚠ item, or "nothing needs
    checking". If the operator wrote in Chinese, reply in Chinese; the sheet stays English.
@@ -64,7 +69,8 @@ map directly, with no ⚠ needed: Express → G3, N(A) → G2, N(T) → G1. Othe
 | Algebra with letters solved formally, "Give your answer correct to 3 significant figures", "Express … in standard form", Sec 1–4 topics | Secondary Mathematics | `references/secondary-math.md` |
 | Logarithms, surds as main topic, binomial expansion, trigonometric identities, differentiation/integration, "Additional Mathematics" | Secondary A-Math | `references/secondary-math.md` (A-Math part) |
 
-- Primary P5–P6: Standard vs Foundation Mathematics differ; default to Standard unless the paper says Foundation.
+- Primary P5–P6: Standard vs Foundation Mathematics differ; default to Standard unless the paper says
+  Foundation (mention the assumption in the chat reply only).
 - **Outdated material.** Older assessment books and papers (primary, before 2026) can contain topics
   that are no longer in the syllabus: speed (distance–time–speed), changing ratio, 8-point compass.
   "Changing ratio" means a ratio is given before a change **and a different ratio is given after it**
@@ -124,11 +130,18 @@ Do all of this before writing the sheet.
   is realistic in Singapore (prices in $, metric units, local names and places) and every number is
   inside the level's limits. Primary: unless the original is clearly a Paper 2 (calculator) question,
   keep practice arithmetic inside the no-calculator limits of `primary-psle.md` §2.9.
-- **Check every general statement, not just the numbers.** For each rule the sheet states (the key
-  insight, any "always", "never", "means", "so…"), try to find a case where it fails: another sign,
-  a negative leading coefficient, a right angle, zero, an equal pair, a different shape. If one
-  exists, add the condition ("with the x² term positive, < 0 means between the roots") or drop the
-  claim. Also check that the key insight does not forbid a step the solution or diagnosis uses.
+- **Check every general statement, not just the numbers.** Any sentence that does not use a number
+  from this question is a general claim: the key insight, tips ("If you get x > …, check…"),
+  definitions ("A discount is…"), "always/never/means/so…". For each, (1) try a case where it fails:
+  another sign, a negative leading coefficient, a "smallest integer" question, a right angle, zero,
+  GST after a discount, a different shape; (2) test it against both practice questions and every other
+  sentence on the sheet. If anything breaks it, add the condition ("with the x² term positive, < 0
+  means between the roots"; "a percentage discount is worked out on the usual price") or delete it.
+  Code can test many rules quickly; do so when you have it.
+- **Every word must match the model.** Say "of" / "out of" only for a part inside that whole ("the
+  discount is 1 unit and she paid 4 units", not "1 unit out of the 4 units she paid").
+- **"Another way" methods** must say when they work, explain any change of symbol (reading 3 > x as
+  x < 3 is not a reversal), and must not let both practice questions avoid the skill being tested.
 - If anything still disagrees, fix it or put it in the `check` box; never smooth it over.
 
 ## The sheet
@@ -144,6 +157,8 @@ Sections, in order (details and full examples in `references/output-template.md`
 7. **家长笔记 (optional)** — add when the operator writes in Chinese or asks for it: 3–4 short Chinese
    bullets (at most 5) on the cause of the error, how to practise at home the Singapore way, the key
    English terms with Chinese glosses (`references/terminology.md`), and the ⚠ points in Chinese if any.
+   Say 孩子, not 他/她 guessed from the child's name; state Singapore practice only as the references
+   support it.
    Never put Chinese in the child's sections.
 
 The ⚠ `check` box (only when needed) sits under the header. It is for the adult but printed on the

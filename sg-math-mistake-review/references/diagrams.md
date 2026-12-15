@@ -12,7 +12,7 @@ SVG inside `<figure class="diagram">`. The builder rejects SVG that is not well-
 | Primary word problem on fractions, ratio, percentage, before–after, comparison, "equal shares", age | Yes — a **model (bar model)** in the **solution**, not in the question |
 | Coordinate geometry, graphs of functions, kinematics graphs | Yes — axes + curve |
 | Statistics question with a given chart/table | Yes — redraw chart; tables stay HTML tables |
-| Pure computation (e.g. simplify, expand, solve an equation) | No — write nothing about diagrams |
+| Pure computation (e.g. simplify, expand, solve an equation; not inequalities) | No — write nothing about diagrams |
 | Practice question whose original had a figure | Yes if the practice question cannot be followed from its text alone — its own figure, computed for its own numbers, placed with the question text (above `<details>`); solution figures go inside `<details>` |
 | Secondary word problem with no figure (finance, percentage, rate) | Only if it really clarifies, e.g. a timeline of compounding periods or a before/after bar; often a small HTML table is clearer |
 | Geometry solution | Optional — a copy of the figure with the angles you found and a red "?" on the one being found, when it helps the child follow the steps |
@@ -82,6 +82,37 @@ Comparison model (Mei 4 units, Raj 6 units, together $250):
 ```
 
 (Use the full width: put the total label to the right only when there is room; otherwise put it below.)
+
+## Number lines (inequality solution sets)
+
+Axis with arrowheads at both ends, ticks every 1 (or 2/5/10) labelled below; the solution set drawn
+above the axis in `#1f5fa8`: open circle (white fill) for < / >, filled circle for ⩽ / ⩾, a bold ray
+with an arrowhead (or a bold segment between two circles). To point out a chosen integer, make its
+tick label bold — never a filled dot on the axis (it reads as "included boundary").
+
+`x < 3`:
+
+```html
+<svg viewBox="0 0 600 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Number line: x is less than 3, open circle at 3 and an arrow to the left.">
+  <line x1="30" y1="80" x2="575" y2="80" stroke="#1d2430" stroke-width="2"/>
+  <polygon points="588,80 572,72 572,88" fill="#1d2430"/><polygon points="17,80 33,72 33,88" fill="#1d2430"/>
+  <g stroke="#1d2430" stroke-width="2">
+    <line x1="60" y1="72" x2="60" y2="88"/><line x1="130" y1="72" x2="130" y2="88"/><line x1="200" y1="72" x2="200" y2="88"/><line x1="270" y1="72" x2="270" y2="88"/>
+    <line x1="340" y1="72" x2="340" y2="88"/><line x1="410" y1="72" x2="410" y2="88"/><line x1="480" y1="72" x2="480" y2="88"/><line x1="550" y1="72" x2="550" y2="88"/>
+  </g>
+  <g font-size="22" fill="#1d2430" text-anchor="middle">
+    <text x="60" y="118">−1</text><text x="130" y="118">0</text><text x="200" y="118">1</text><text x="270" y="118" font-weight="bold">2</text>
+    <text x="340" y="118">3</text><text x="410" y="118">4</text><text x="480" y="118">5</text><text x="550" y="118">6</text>
+  </g>
+  <line x1="332" y1="50" x2="52" y2="50" stroke="#1f5fa8" stroke-width="5"/>
+  <polygon points="38,50 54,42 54,58" fill="#1f5fa8"/>
+  <circle cx="340" cy="50" r="8" fill="#fff" stroke="#1f5fa8" stroke-width="3"/>
+  <text x="190" y="34" font-size="22" fill="#1f5fa8" text-anchor="middle">x &lt; 3</text>
+</svg>
+```
+
+A red "?" or a highlight inside ordinary label text: use `<tspan>`, e.g.
+`<text x="300" y="40" font-size="26">usual price <tspan fill="#b03a2e" font-weight="bold">?</tspan></text>`.
 
 ## Geometry
 

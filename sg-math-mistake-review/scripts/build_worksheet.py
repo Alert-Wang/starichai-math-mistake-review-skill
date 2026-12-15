@@ -304,6 +304,43 @@ def check_body(body, forbid=()):
     return problems
 
 
+RULE_WORDS_RE = re.compile(
+    r"\b(always|never|means|mean|whenever|every|any|if|unless|remember|rule|must|should|cannot|can't|"
+    r"don't|do not|is called|is the same as|the same as|so you|so the|check)\b", re.I)
+
+
+def general_statements(body):
+    """Sentences that read like general rules, tips or definitions, for the author to test.
+
+    Not a check: the builder cannot judge truth. It lists every sentence of the key insight, plus
+    rule-like sentences elsewhere in the child's sections that contain no specific number (a sentence
+    with no number from this question claims something general), so each can be tested for a
+    counter-case before the sheet is handed over.
+    """
+    child = re.sub(r"<section\b[^>]*\bid\s*=\s*[\"']parent-note[\"'].*?</section\s*>", " ", body, flags=re.I | re.S)
+    child = re.sub(r"<svg\b.*?</svg\s*>", " ", child, flags=re.I | re.S)
+
+    def sentences(fragment):
+        text = re.sub(r"</?(li|p|h2|h3|div|summary|ol|ul|figcaption|section|article|details)\b[^>]*>", "\n", fragment,
+                      flags=re.I)
+        text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+        out = []
+        for line in text.split("\n"):
+            for s in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", line).strip()):
+                if len(s) >= 25:
+                    out.append(s)
+        return out
+
+    found = sentences(_section(child, "insight"))
+    for s in sentences(child):
+        plain = re.sub(r"\\\(.*?\\\)|\\\[.*?\\\]", " ", s)
+        if s.lower().startswith("check"):
+            continue  # substitution checks are specific, not general claims
+        if s not in found and RULE_WORDS_RE.search(plain) and not re.search(r"\d", plain):
+            found.append(s)
+    return found[:25]
+
+
 def slugify(title):
     slug = re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-").lower()
     slug = re.sub(r"-{2,}", "-", slug)[:80].strip("-")
@@ -361,6 +398,12 @@ def main(argv=None):
         for p in problems:
             print("  - " + p, file=sys.stderr)
         return 1
+    statements = general_statements(body)
+    if statements:
+        print("TEST THESE GENERAL STATEMENTS (find a counter-case for each, including this sheet's practice"
+              " questions; add the missing condition or delete the sentence):")
+        for s in statements:
+            print("  ? " + s)
     if args.check_only:
         print("OK: body passes all checks")
         return 0

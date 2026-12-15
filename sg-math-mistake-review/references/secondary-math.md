@@ -37,6 +37,7 @@ the end). **[unverified]** = not confirmed from an official Singapore source.
 
 ## 3. G3 Mathematics (K310) topics
 
+- **Schools order topics differently:** a topic appearing at an earlier Sec level than the column says is normal; do not flag it.
 - **Sec column:** from the MOE teaching syllabus "Content by Levels" (Express = G3 standard) [MOE-2020]. **3/4** means the Sec 3–4 block. The typical split in the notes column follows one school's 2026 scheme [YSS] (school-specific).
 - **Levels column:**
   - **G3-only** = absent from G2 (K210) and G1 (K110).

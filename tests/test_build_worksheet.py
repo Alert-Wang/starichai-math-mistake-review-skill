@@ -262,6 +262,11 @@ class BuildTest(unittest.TestCase):
             self.assertIn("<details open>", preview)
             self.assertIn("width: 390px", preview)
 
+    def test_general_statements_listed(self):
+        found = bw.general_statements(example_body())
+        self.assertTrue(any("of the remainder" in f.lower() for f in found), found)   # the key insight, always listed
+        self.assertFalse(any("家长" in f or "错因" in f for f in found), found)  # parent note excluded
+
     def test_slug_fallback_for_non_ascii_title(self):
         self.assertTrue(bw.slugify("分数应用题").startswith("review-sheet-"))
         self.assertEqual(bw.slugify("Sec 3: Circle   properties!"), "sec-3-circle-properties.html")
