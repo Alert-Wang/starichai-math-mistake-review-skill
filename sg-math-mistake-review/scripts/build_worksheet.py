@@ -175,6 +175,12 @@ UNKIND_RE = re.compile(r"\b(careless|carelessly|silly|lazy|stupid|dumb|obviously
 ANSWER_RE = re.compile(r"<p\b[^>]*class\s*=\s*[\"'][^\"']*\banswer\b", re.I)
 
 
+def _count_parts(fragment):
+    """Number of distinct (a), (b), ... question parts, ignoring anything inside SVG."""
+    text = re.sub(r"<svg\b.*?</svg\s*>", "", fragment, flags=re.I | re.S)
+    return len(set(re.findall(r"\(([a-e])\)\s*(?:<[^>]+>\s*)*[A-Z]", text)))
+
+
 def _section(body, name):
     m = re.search(r"<section\b[^>]*\bid\s*=\s*[\"']%s[\"'].*?</section\s*>" % name, body, re.I | re.S)
     return m.group(0) if m else ""
@@ -211,6 +217,12 @@ def check_body(body, forbid=()):
                 problems.append("practice %d needs exactly one <details> solution block (found %d)" % (i, len(details)))
             elif not ANSWER_RE.search(details[0]):
                 problems.append('practice %d solution has no <p class="answer">' % i)
+            else:
+                stem = art[:art.lower().index("<details")]
+                n_parts = _count_parts(stem)
+                if n_parts >= 2 and len(ANSWER_RE.findall(details[0])) < n_parts:
+                    problems.append('practice %d has %d parts but %d <p class="answer"> in its solution; give one per part'
+                                    % (i, n_parts, len(ANSWER_RE.findall(details[0]))))
     solution = _section(body, "solution")
     if solution and not ANSWER_RE.search(solution):
         problems.append('solution section has no <p class="answer">')
@@ -241,12 +253,11 @@ def check_body(body, forbid=()):
         if not re.search(r"\bkey\b", _section(body, "solution"), re.I):
             problems.append("the check box says the answer key disagrees; add one calm line about it "
                             "for the child at the end of the worked solution")
-    parts = set(re.findall(r"\(([a-e])\)\s*(?:<[^>]+>\s*)*[A-Z]", re.sub(r"<svg\b.*?</svg\s*>", "", question,
-                                                                       flags=re.I | re.S)))
+    n_parts = _count_parts(question)
     solution_answers = len(ANSWER_RE.findall(_section(body, "solution")))
-    if len(parts) >= 2 and solution_answers < len(parts):
+    if n_parts >= 2 and solution_answers < n_parts:
         problems.append("the question has %d parts but the solution has %d <p class=\"answer\">; give one per part"
-                        % (len(parts), solution_answers))
+                        % (n_parts, solution_answers))
 
     child_part = re.sub(r"<section\b[^>]*\bid\s*=\s*[\"']parent-note[\"'].*?</section\s*>", "", body,
                         flags=re.I | re.S)
@@ -275,6 +286,9 @@ def check_body(body, forbid=()):
         if "$$" in line:
             problems.append("line %d uses $$; use \\[ ... \\] for display maths" % line_no)
         for span in PROPER_MATH_RE.findall(line):
+            if re.search(r"<[A-Za-z/!?]", span):
+                problems.append("line %d has a raw < inside maths (read as an HTML tag); write \\lt or &lt;: %s"
+                                % (line_no, span[:60]))
             if UNESCAPED_PERCENT_RE.search(span):
                 problems.append("line %d has %% inside maths; write \\%% (a bare %% starts a LaTeX comment): %s"
                                 % (line_no, span[:60]))

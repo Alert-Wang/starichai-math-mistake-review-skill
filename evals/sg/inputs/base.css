@@ -1,0 +1,7 @@
+body{margin:0;background:#f4f1ea;font-family:"Times New Roman",serif;color:#111}
+.page{width:760px;padding:28px 36px;background:#fffdf8;transform:rotate(-0.6deg);margin:20px;box-shadow:0 2px 8px #0003}
+.hdr{display:flex;justify-content:space-between;font-size:15px;border-bottom:1px solid #999;padding-bottom:6px;margin-bottom:14px}
+.q{font-size:19px;line-height:1.5}
+.hand{font-family:"Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;color:#1a3fb0;font-size:21px;line-height:1.55;margin:14px 0 0 30px}
+.marks{float:right}
+.key{position:absolute;right:40px;bottom:30px;font-size:14px;border:1px solid #444;padding:4px 8px;background:#fff}

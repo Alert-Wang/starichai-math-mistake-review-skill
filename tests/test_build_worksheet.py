@@ -121,6 +121,12 @@ class CheckBodyTest(unittest.TestCase):
         self.assertIn("% inside maths", out)
         self.assertEqual(out.count("% inside maths"), 1, out)
 
+    def test_raw_less_than_in_maths(self):
+        body = self.good.replace("<p>Skill tested:", "<p>\\(a<b\\) and \\(a \\lt b\\) and \\(1 < 2\\). Skill tested:")
+        out = self.problems_for(body)
+        self.assertIn("raw < inside maths", out)
+        self.assertEqual(out.count("raw < inside maths"), 1, out)
+
     def test_small_svg_font_flagged(self):
         body = self.good.replace('font-size="26"', 'font-size="14"', 1)
         self.assertIn("font-size 14", self.problems_for(body))
@@ -175,6 +181,11 @@ class CheckBodyTest(unittest.TestCase):
         self.assertEqual(sec, [])
         body = example_bodies()[1].replace('<p class="answer">BC = 8.75 cm (3 s.f.)</p>', "<p>BC = 8.75 cm</p>")
         self.assertIn("has 2 parts but the solution has 1", "\n".join(bw.check_body(body)))
+
+    def test_practice_parts_need_answer_each(self):
+        sec = example_bodies()[1]
+        body = sec.replace('<p class="answer">Area = 42.8 cm² (3 s.f.)</p>', "<p>Area = 42.8 cm²</p>")
+        self.assertIn("practice 1 has 2 parts but 1", "\n".join(bw.check_body(body)))
 
     def test_overlapping_labels(self):
         body = self.good.replace('<text x="235" y="95">shoes</text>', '<text x="245" y="95">shoes</text><text x="250" y="97">bag</text>')

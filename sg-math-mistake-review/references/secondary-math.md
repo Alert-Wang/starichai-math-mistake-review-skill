@@ -125,7 +125,7 @@ the end). **[unverified]** = not confirmed from an official Singapore source.
 | # | Topic: content [K341] | Typical Sec |
 |---|---|---|
 | A1 | **Quadratic functions.** Max/min value by completing the square; conditions for ax² + bx + c to be always positive or always negative; quadratic models | 3 |
-| A2 | **Equations and inequalities.** Conditions for two real / two equal / no real roots (**discriminant**). A line intersects / is tangent to / misses a curve. **Simultaneous equations with one linear**, by substitution. **Quadratic inequalities** on a number line | 3 |
+| A2 | **Equations and inequalities** (K341 wording): conditions for a quadratic equation to have (i) two real roots, (ii) two equal roots, (iii) no real roots, and related conditions for a given line to (i) intersect a given curve, (ii) be a tangent to a given curve, (iii) not intersect a given curve; solving simultaneous equations in two variables by substitution, with one of the equations being a linear equation; **solving quadratic inequalities, and representing the solution on the number line** | 3 |
 | A3 | **Surds.** Four operations, **rationalising the denominator**; solving surd equations | 3 |
 | A4 | **Polynomials and partial fractions.** Multiplying and dividing polynomials; **remainder and factor theorems**; factorising and solving cubics. a³ ± b³ identities. **Partial fractions** with denominators up to (ax+b)(cx+d), (ax+b)(cx+d)², (ax+b)(x²+c²) | 3 |
 | A5 | **Binomial expansions.** (a + b)ⁿ for positive integer n; n! and nCr; general term C(n,r)aⁿ⁻ʳbʳ. Greatest term and coefficient properties not required | 3 |

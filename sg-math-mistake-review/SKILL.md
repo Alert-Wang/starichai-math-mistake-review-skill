@@ -30,7 +30,10 @@ child hasn't learnt does more harm than no sheet, so the checks below are not op
 2. **Fix the level and track** (table below), then read the matching reference file. Every method you
    use must be inside that level's syllabus.
 3. **Solve and verify** the question (Verification, below). Compare with the answer key if there is one.
-4. **Diagnose** the child's mistake from their working: the exact step and the misconception behind it.
+4. **Diagnose** the child's mistake from their working: the exact step and the one misconception behind
+   it. Praise or credit only steps you can point to in the photo. No side-remarks that suggest a
+   different explanation for the same error (e.g. "that would be true in a parallelogram" when it
+   would not be).
 5. **Write two practice questions** of the same skill and difficulty (Verification, below).
 6. **Draw the diagrams** that `references/diagrams.md` ("When to draw") calls for. The question figure
    reproduces the original exactly: no added "?", arcs or highlights (those go in solution figures).
@@ -38,13 +41,16 @@ child hasn't learnt does more harm than no sheet, so the checks below are not op
    output folder (the working directory, or one the operator named), and build it with the script in
    this skill's folder (use `python3`; fall back to `python`):
    `python3 <this skill's folder>/scripts/build_worksheet.py --title "<topic-based title>" --body body.html --out-dir <output folder> --forbid "<name>,<class>,<school>"`
-   (`--forbid` lists the personal details you saw in the photo; the build fails if any appears on the sheet).
+   (`--forbid` lists the personal details you saw in the photo, written with their context so they
+   cannot match maths, e.g. `Lim Jia Hui,5 Kindness,Index No: 17,(21)`; never a bare short number;
+   the build fails if any appears on the sheet. A paper label without the school name, e.g. "P5 WA2",
+   may stay).
    If it prints `NOT BUILT`, fix every listed problem and run it again. Never hand over a sheet the
    builder rejected. Without a shell, output the body and say it was not machine-checked.
    If you can open the page in a browser, add `--preview` and look at the `.preview.html` copy (390 px
    wide, every solution open) before handing the sheet over.
 8. **Reply to the operator** in their language: the file (a download/attachment in a chat app, the
-   path on a computer), a two-line summary (mistake + key idea), and every ⚠ item, or "nothing needs
+   path on a computer), a short summary (the mistake per part + the key idea), and every ⚠ item, or "nothing needs
    checking". If the operator wrote in Chinese, reply in Chinese; the sheet stays English.
 
 ## Level and track
@@ -68,7 +74,11 @@ map directly, with no ⚠ needed: Express → G3, N(A) → G2, N(T) → G1. Othe
   e.g. "⚠ For the adult: this type of question (speed) seems to be from older material; it is no longer
   in the current P6 syllabus, so the school may not test it."; and base the practice questions on the
   nearest current skill that keeps the same trap (e.g. a rate question instead of a speed question).
-- Secondary: G1 / G2 / G3 differ in content; default to G3 for O-Level/SEC-style papers and say so in the `check` box when you assumed it.
+- Secondary: G1 / G2 / G3 differ in content. "Sec 4 Additional Mathematics" or "Sec 3 Express" is an explicit
+  label. With no level shown, assume G3 silently; add a ⚠ only when the level would change the method or
+  whether the topic is examined (e.g. a G2-B-only topic for a possible G2 student); otherwise mention the
+  assumption in the chat reply only, not on the sheet. Students who started
+  Sec 1 before 2024 are still in streams, so most Sec 3–4 papers in 2026 show Express/N(A)/N(T), not G-levels.
 - If the level is still unclear, ask the operator one question ("Which level is your child in?"). If you cannot ask, pick the lowest level the question fits and say so.
 
 Always also read `references/presentation.md` (Singapore conventions) and `references/output-template.md`.
@@ -80,8 +90,9 @@ Always also read `references/presentation.md` (Singapore conventions) and `refer
    file says that level has them. Secondary: no A-Math methods for an E-Math student; no G3-only
    content for G1/G2. If the slick method is out of syllabus, use the syllabus method.
 2. **Singapore English and notation** (`references/presentation.md`). Never use China-curriculum
-   names (垂径定理 → "the perpendicular bisector of a chord passes through the centre"; 韦达定理 →
-   "sum and product of roots", A-Math only).
+   names in the child's sections (垂径定理 → "the perpendicular bisector of a chord passes through the
+   centre"; 同旁内角 → at primary, a trapezium/parallelogram property). The Chinese parent note may give
+   the Chinese name as a bridge for the parent.
 3. **Maths delimiters `\( … \)` and `\[ … \]` only.** `$` means Singapore dollars and is plain text.
 4. **Every number verified** (below). Never present an unverified answer as correct.
 5. **The answer key can be wrong.** If your verified answer differs from the key, show your answer,
@@ -113,6 +124,11 @@ Do all of this before writing the sheet.
   is realistic in Singapore (prices in $, metric units, local names and places) and every number is
   inside the level's limits. Primary: unless the original is clearly a Paper 2 (calculator) question,
   keep practice arithmetic inside the no-calculator limits of `primary-psle.md` §2.9.
+- **Check every general statement, not just the numbers.** For each rule the sheet states (the key
+  insight, any "always", "never", "means", "so…"), try to find a case where it fails: another sign,
+  a negative leading coefficient, a right angle, zero, an equal pair, a different shape. If one
+  exists, add the condition ("with the x² term positive, < 0 means between the roots") or drop the
+  claim. Also check that the key insight does not forbid a step the solution or diagnosis uses.
 - If anything still disagrees, fix it or put it in the `check` box; never smooth it over.
 
 ## The sheet

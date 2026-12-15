@@ -10,7 +10,10 @@ practice solutions. Level-specific scope lives in `primary-psle.md` and `seconda
   \(\frac{2}{3}\) of the remainder." Never "careless", "silly", "lazy", "easy", "obviously".
 - Praise what was right when it was: "Your first step was correct."
 - Diagnose only from what the child actually wrote. If they gave no reason, do not credit or assume
-  one: "It looks like you…" / "You may have thought…".
+  one: "It looks like you…" / "You may have thought…". If the working allows two readings, name the
+  more likely one with "It looks like…" and make sure the correction fixes both.
+- If the answer key agrees with you and the child has seen it, you may point to it ("the answer key's
+  −2 < k < 6 has an upper end because…").
 - No emojis in the child's sections except ✓ in checks.
 
 ## Working layout (both levels)
@@ -35,6 +38,13 @@ practice solutions. Level-specific scope lives in `primary-psle.md` and `seconda
   "units" in full (not "u"/"p"). Use `=` between units and amounts; use `→` only to link a description
   or fraction to an amount (`Ali → 3 units`, `2/5 of the money → $12`).
 - Algebra only at P6 Standard and only as an optional check (one unknown, whole-number coefficients).
+- Reasons in primary geometry: short, plain words in `<span class="reason">`, naming the property, not
+  a secondary theorem [unverified as house style; consistent with the syllabus wording]:
+  `(angles on a straight line)`, `(angles at a point)`, `(vertically opposite angles)`,
+  `(angle sum of triangle)`, `(isosceles triangle: BC = BD)`, `(equilateral triangle)`,
+  `(trapezium, AB // DC: ∠ABC + ∠BCD = 180°)`, `(parallelogram: opposite angles are equal)`,
+  `(parallelogram: ∠A + ∠B = 180°)`, `(rhombus: all sides equal)`. Never "alternate/corresponding/
+  co-interior angles" at primary.
 - Name the heuristic when it helps the child: "draw a model", "work backwards", "make a supposition",
   "guess and check", "make a list", "look for a pattern".
 
@@ -64,6 +74,10 @@ practice solutions. Level-specific scope lives in `primary-psle.md` and `seconda
   well and works offline. Use LaTeX where it is needed: fractions, algebra, indices, surds.
 - Inside LaTeX, `%` starts a comment and silently cuts the formula: write `\%`, or keep the
   percentage outside the maths (`2.5% ÷ 2 = 1.25%` as plain text). The builder rejects a bare `%` in maths.
+- Inequality signs inside maths: write `\lt` / `\gt` / `\le` / `\ge` (or `&lt;` `&gt;`), never a raw
+  `<` or `>` — in the HTML source `\(a<b\)` makes `<b` an HTML tag. The builder rejects raw `<` in maths.
+- Keep inline maths short and wrap it in braces so phones don't break it in the middle:
+  `\({b^2 - 4ac \lt 0}\)`. Anything longer than about 25 characters goes in display maths `\[ … \]`.
 - Money inside LaTeX: write the number only (`\(2400(1.015)^4\)`) and put `$` in the surrounding
   text, or use `\$` inside the maths. Never a bare `$` inside `\( \)`.
 

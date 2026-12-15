@@ -13,8 +13,11 @@ SVG inside `<figure class="diagram">`. The builder rejects SVG that is not well-
 | Coordinate geometry, graphs of functions, kinematics graphs | Yes — axes + curve |
 | Statistics question with a given chart/table | Yes — redraw chart; tables stay HTML tables |
 | Pure computation (e.g. simplify, expand, solve an equation) | No — write nothing about diagrams |
-| Practice question whose original had a figure | Yes if the practice question cannot be followed from its text alone — its own figure, computed for its own numbers |
+| Practice question whose original had a figure | Yes if the practice question cannot be followed from its text alone — its own figure, computed for its own numbers, placed with the question text (above `<details>`); solution figures go inside `<details>` |
 | Secondary word problem with no figure (finance, percentage, rate) | Only if it really clarifies, e.g. a timeline of compounding periods or a before/after bar; often a small HTML table is clearer |
+| Geometry solution | Optional — a copy of the figure with the angles you found and a red "?" on the one being found, when it helps the child follow the steps |
+| Quadratic inequality (A-Math) | Yes — a sketch of the curve crossing the x-axis at the roots (filled points with their values), the part of the curve that satisfies the inequality drawn thicker or the region shaded; axes labelled. Open/filled circles belong on number lines, not on curve sketches |
+| Linear inequality solution set | Yes — a number line: open circle for < / >, filled circle for ≤ / ≥, a bold segment or arrow for the set |
 | "What went wrong" | Optional — a small diagram contrasting the child's reading with the correct one, when that is clearer than words |
 
 ## Root element and sizing
@@ -37,7 +40,7 @@ SVG inside `<figure class="diagram">`. The builder rejects SVG that is not well-
 
 | Item | Value |
 |------|-------|
-| Main lines | `stroke="#1d2430" stroke-width="2.5"`, `fill="none"` unless shaded |
+| Main lines | `stroke="#1d2430" stroke-width="2.5"`, `fill="none"` unless shaded; a second line or curve on the same axes `stroke="#1f5fa8"` |
 | Construction / hidden / auxiliary lines | `stroke="#8a94a6" stroke-dasharray="8,6" stroke-width="2"` |
 | Shaded region | `fill="#dbe9f6"`; second region `#e9f6ef`; third `#e6e6e6` |
 | Unknown / what to find | `fill="#b03a2e"` bold text, usually "?" — solution figures only, never in the question figure (the builder rejects it there) |
@@ -83,7 +86,7 @@ Comparison model (Mei 4 units, Raj 6 units, together $250):
 ## Geometry
 
 - Compute coordinates (with code when available) from the given lengths/angles, scale to fit the 600-wide box, then round to 1 decimal.
-- Mark: right angles with a 14-unit square; equal sides with tick marks; parallel lines with arrowheads (`>` chevrons); angles with an arc `path` of radius 30–40 and the label on the angle's bisector, just outside the arc when it does not fit inside.
+- Mark: right angles with a 14-unit square; equal sides with tick marks; parallel lines with arrowheads (`>` chevrons); angles with an arc `path` of radius 30–40 and the label on the angle's bisector, just outside the arc when it does not fit inside; if a line (e.g. a diagonal) splits the marked angle, draw the arc across the whole angle and put the label outside the figure next to the vertex, so it cannot be read as one of the smaller angles (copy the original's placement for the question figure only).
 - Circles: `<circle cx cy r fill="none">`; centre labelled `O` with a point. Tangent lines extend 40+ units past the point of contact.
 - 3D solids: front edges solid, hidden edges dashed; keep the standard oblique view.
 - Bearings: draw a short North arrow (`N`) at each reference point; measure clockwise from North.
