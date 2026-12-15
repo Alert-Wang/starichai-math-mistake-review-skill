@@ -1,5 +1,7 @@
 # math-mistake-review-skill
 
+> **新加坡版**：`sg-math-mistake-review/`，覆盖 PSLE、中学 G1/G2/G3 和 A-Math，输出英文手机复习单。说明见 [sg-math-mistake-review/README.md](sg-math-mistake-review/README.md)，调研和改动理由见 [docs/sg-localization.md](docs/sg-localization.md)。下面是中考版。
+
 将初中数学错题照片转化为结构化复习素材的 AI 技能。上传错题图片，自动生成包含原题还原、考点分析、破题关键、答案解析、变式训练和 SVG 几何示意图的完整复习文档。
 
 ## 功能
