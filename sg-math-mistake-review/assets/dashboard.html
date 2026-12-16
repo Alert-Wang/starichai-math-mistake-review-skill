@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>错题本 · Maths Mistake Book</title>
+<style>{{STYLE}}</style>
+</head>
+<body class="app">
+<main class="dashboard" id="app">
+  <header class="sheet-hero dashboard-hero">
+    <div class="hero-copy">
+      <p class="hero-kicker">Local mistake book</p>
+      <h1>错题本</h1>
+      <p class="dashboard-sub">把每次错题留下来，下一次练习才更有方向。<span class="db-chip">SQLite · 本地存储</span></p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <circle cx="160" cy="48" r="34" fill="#ff7eb6" stroke="#19213a" stroke-width="3"/>
+        <polygon points="96,100 154,100 125,52" fill="#ffd23f" stroke="#19213a" stroke-width="3"/>
+        <path d="M16 104 C36 76 54 132 74 104 C94 76 112 132 132 104" fill="none" stroke="#2ec4b6" stroke-width="7" stroke-linecap="round"/>
+        <path d="M16 24 L40 24 L28 44 L52 44 L40 64 L64 64" fill="none" stroke="#8a5cff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="190" cy="116" r="12" fill="#4d96ff" stroke="#19213a" stroke-width="3"/>
+        <g fill="#19213a">
+          <circle cx="70" cy="40" r="3"/><circle cx="82" cy="34" r="3"/><circle cx="72" cy="28" r="3"/>
+          <circle cx="204" cy="80" r="3"/><circle cx="214" cy="88" r="3"/><circle cx="202" cy="94" r="3"/>
+        </g>
+        <line x1="144" y1="140" x2="204" y2="140" stroke="#19213a" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </header>
+
+  <div class="dashboard-topline">
+    <label class="student-picker">
+      <span>学生</span>
+      <select id="student-select" class="select">{{STUDENT_OPTIONS}}</select>
+    </label>
+    <span class="topline-note">{{STUDENT_LABEL}} · 更新于 {{GENERATED_AT}}</span>
+    <div class="topline-actions">
+      <a class="btn btn-ghost" href="{{EXPORT_JSON_HREF}}">下载 JSON</a>
+      <a class="btn btn-ghost" href="{{EXPORT_MD_HREF}}">下载 Markdown</a>
+    </div>
+  </div>
+
+  <div class="stat-grid">{{STATS}}</div>
+
+  <nav class="sheet-tabs dashboard-tabs" role="tablist" aria-label="错题本板块">
+    <button id="tab-mistakes" class="sheet-tab" type="button" role="tab" aria-selected="true"
+            aria-controls="panel-mistakes" tabindex="0" data-panel="mistakes"
+            style="--tab-bg: var(--yellow-soft); --tab-on: var(--yellow);">
+      错题 <span class="tab-count">{{TOTAL_COUNT}}</span>
+    </button>
+    <button id="tab-topics" class="sheet-tab" type="button" role="tab" aria-selected="false"
+            aria-controls="panel-topics" tabindex="-1" data-panel="topics"
+            style="--tab-bg: var(--teal-soft); --tab-on: var(--teal);">
+      考点
+    </button>
+    <button id="tab-llm" class="sheet-tab" type="button" role="tab" aria-selected="false"
+            aria-controls="panel-llm" tabindex="-1" data-panel="llm"
+            style="--tab-bg: var(--purple-soft); --tab-on: var(--purple);">
+      给大模型
+    </button>
+    <button id="tab-papers" class="sheet-tab" type="button" role="tab" aria-selected="false"
+            aria-controls="panel-papers" tabindex="-1" data-panel="papers"
+            style="--tab-bg: var(--coral-soft); --tab-on: var(--coral);">
+      考卷 <span class="tab-count">{{PAPER_COUNT}}</span>
+    </button>
+  </nav>
+
+  <section id="panel-mistakes" class="dashboard-panel is-active" role="tabpanel" aria-labelledby="tab-mistakes">
+    <p class="panel-lead">点开任意一题，就可以在复习单里标记 <strong>Got it</strong> 或 <strong>Needs practice</strong>；状态会保存回本机 SQLite。</p>
+    <div class="filter-bar">
+      <label class="search-wrap">
+        <span class="sr-only">搜索错题</span>
+        <input id="mistake-search" class="input" type="search" placeholder="搜索题目、考点或错因…">
+      </label>
+      <label class="filter-label">
+        <span>状态</span>
+        <select id="status-filter" class="select">
+          <option value="">全部</option>
+          <option value="needs_practice">待加强</option>
+          <option value="got_it">已掌握</option>
+          <option value="new">未复习</option>
+        </select>
+      </label>
+      <span id="filter-count" class="filter-count">共 {{TOTAL_COUNT}} 条</span>
+    </div>
+    <div id="mistake-list" class="mistake-list">{{MISTAKE_CARDS}}</div>
+    <p id="no-results" class="empty-state" hidden>没有符合筛选条件的错题。</p>
+  </section>
+
+  <section id="panel-topics" class="dashboard-panel" role="tabpanel" aria-labelledby="tab-topics">
+    <p class="panel-lead">按“待加强”数量排序。颜色条由每次复习的自评结果汇总而来，点击“错题”页打开具体题目。</p>
+    <div class="legend">
+      <span><i class="lg-got"></i>已掌握</span>
+      <span><i class="lg-needs"></i>待加强</span>
+      <span><i class="lg-new"></i>未复习</span>
+    </div>
+    <div class="two-col">
+      <div>
+        <h2 class="subhead">考点 / 技能</h2>
+        <div class="topic-list">{{SKILL_ROWS}}</div>
+      </div>
+      <div>
+        <h2 class="subhead">主题</h2>
+        <div class="topic-list">{{TOPIC_ROWS}}</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-llm" class="dashboard-panel" role="tabpanel" aria-labelledby="tab-llm">
+    <p class="panel-lead">这里汇总了全部错题的题目、错因、考点和复习结果。复制摘要给大模型，或下载 JSON 做离线分析。</p>
+    <div class="brief-toolbar">
+      <button id="copy-brief" class="btn btn-good" type="button">复制摘要</button>
+      <a class="btn btn-ghost" href="{{EXPORT_JSON_HREF}}">下载 JSON</a>
+      <a class="btn btn-ghost" href="{{EXPORT_MD_HREF}}">下载 Markdown</a>
+    </div>
+    <textarea id="llm-brief" class="brief-text" readonly aria-label="给大模型的错题摘要">{{BRIEF}}</textarea>
+  </section>
+
+  <section id="panel-papers" class="dashboard-panel" role="tabpanel" aria-labelledby="tab-papers">
+    <p class="panel-lead">把当前学生的薄弱考点交给模型出一份约 5 题、30 分钟的针对性练习卷。生成后会自动保存到本机 SQLite，并打开可打印的考卷页。</p>
+
+    <div class="generate-card">
+      <div class="generate-head">
+        <div>
+          <h2 class="subhead">一键生成针对性考卷</h2>
+          <p class="generate-sub">{{GENERATE_STUDENT_LABEL}}</p>
+        </div>
+        <button id="generate-paper" class="btn btn-good" type="button"
+                data-student="{{GENERATE_STUDENT}}" data-ready="{{GENERATE_READY}}"
+                {{GENERATE_DISABLED}}>一键生成考卷</button>
+      </div>
+      <p class="model-status-line">{{MODEL_STATUS_HTML}}</p>
+      <p class="generate-hint">{{GENERATE_HINT}}</p>
+      <p class="privacy-warning">点击生成会把当前学生的错题摘要发送到模型 API：{{LLM_MODEL}}（{{LLM_BASE_URL}}）。不想发送时请不要点击。</p>
+      <p id="paper-message" class="generate-message" role="status" aria-live="polite"></p>
+    </div>
+
+    <details class="model-settings" {{SETTINGS_OPEN}}>
+      <summary>模型设置（DeepSeek API 或任意 OpenAI-compatible 接口）</summary>
+      <form method="post" action="/settings/llm" class="settings-form">
+        <input type="hidden" name="student" value="{{HIDDEN_STUDENT}}">
+        <label>Base URL
+          <input class="input" type="url" name="base_url" value="{{LLM_BASE_URL}}" required>
+        </label>
+        <label>模型
+          <input class="input" type="text" name="model" value="{{LLM_MODEL}}" required>
+        </label>
+        <label>API key
+          <input class="input" type="password" name="api_key" autocomplete="off" placeholder="{{LLM_KEY_PLACEHOLDER}}">
+        </label>
+        <label class="check-line">
+          <input type="checkbox" name="clear_key" value="1"> 清除已保存的 API key
+        </label>
+        <button class="btn btn-ghost" type="submit">保存模型设置</button>
+        {{LLM_ENV_NOTE}}
+        <p class="settings-note">设置保存在本机 <code>{{CONFIG_PATH}}</code>；API key 不会显示在页面上。环境变量优先于此处保存的值。</p>
+      </form>
+    </details>
+
+    <h2 class="subhead papers-heading">已生成的考卷</h2>
+    <div class="paper-list">{{PAPER_ROWS}}</div>
+  </section>
+
+  <footer class="app-footer">
+    <p>数据库：<code>{{DB_PATH}}</code></p>
+    <p>数据默认只保存在这台电脑。只有你主动复制、下载，或点击「一键生成考卷」时，内容才会发往你配置的模型 API。</p>
+    <p>启动本地应用：<code>python3 scripts/study_app.py</code>（或 <code>python3 scripts/study_app.py --open</code> 自动打开浏览器）</p>
+  </footer>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  function initDashboardTabs() {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll(".dashboard-tabs .sheet-tab"));
+    if (!tabs.length) return;
+    function panelFor(tab) {
+      return document.getElementById("panel-" + tab.dataset.panel);
+    }
+    function activate(tab, options) {
+      options = options || {};
+      tabs.forEach(function (item) {
+        var active = item === tab;
+        item.setAttribute("aria-selected", active ? "true" : "false");
+        item.setAttribute("tabindex", active ? "0" : "-1");
+        var panel = panelFor(item);
+        if (panel) {
+          panel.hidden = !active;
+          panel.classList.toggle("is-active", active);
+        }
+      });
+      if (window.history && window.history.replaceState) {
+        try { window.history.replaceState(null, "", "#" + tab.dataset.panel); } catch (ignore) { /* ignore */ }
+      }
+      if (options.focus) tab.focus();
+    }
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () { activate(tab, {}); });
+    });
+    document.querySelector(".dashboard-tabs").addEventListener("keydown", function (event) {
+      var index = tabs.indexOf(document.activeElement);
+      if (index < 0) return;
+      var next = index;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      activate(tabs[next], { focus: true });
+    });
+    var requested = document.querySelector('.dashboard-tabs [data-panel="' + window.location.hash.replace(/^#/, "") + '"]');
+    activate(requested || tabs[0], {});
+  }
+
+  function initMistakeFilters() {
+    var search = document.getElementById("mistake-search");
+    var statusFilter = document.getElementById("status-filter");
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".mistake-card"));
+    var count = document.getElementById("filter-count");
+    var noResults = document.getElementById("no-results");
+    if (!search || !statusFilter || !count) return;
+    function apply() {
+      var query = search.value.trim().toLowerCase();
+      var status = statusFilter.value;
+      var shown = 0;
+      cards.forEach(function (card) {
+        var matchesQuery = !query || (card.dataset.search || "").indexOf(query) !== -1;
+        var matchesStatus = !status || card.dataset.status === status;
+        var visible = matchesQuery && matchesStatus;
+        card.hidden = !visible;
+        if (visible) shown += 1;
+      });
+      count.textContent = "共 " + shown + " 条";
+      if (noResults) noResults.hidden = !(cards.length > 0 && shown === 0);
+    }
+    search.addEventListener("input", apply);
+    statusFilter.addEventListener("change", apply);
+    apply();
+  }
+
+  function initStudentPicker() {
+    var picker = document.getElementById("student-select");
+    if (!picker) return;
+    picker.addEventListener("change", function () {
+      var value = picker.value;
+      window.location.href = value ? "/?student=" + encodeURIComponent(value) : "/";
+    });
+  }
+
+  function initBriefCopy() {
+    var button = document.getElementById("copy-brief");
+    var brief = document.getElementById("llm-brief");
+    if (!button || !brief) return;
+    button.addEventListener("click", function () {
+      var text = brief.value;
+      function done(ok) {
+        var original = "复制摘要";
+        button.textContent = ok ? "已复制 ✓" : "请手动选择复制";
+        window.setTimeout(function () { button.textContent = original; }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+          brief.focus();
+          brief.select();
+          done(false);
+        });
+      } else {
+        brief.focus();
+        brief.select();
+        done(false);
+      }
+    });
+  }
+
+  function initPaperGeneration() {
+    var button = document.getElementById("generate-paper");
+    var message = document.getElementById("paper-message");
+    if (!button) return;
+    button.addEventListener("click", function () {
+      var student = button.dataset.student || "";
+      if (!student) {
+        if (message) message.textContent = "请先在顶部选择一名学生。";
+        return;
+      }
+      if (button.dataset.ready !== "true") {
+        if (message) message.textContent = "请先在下方完成模型设置。";
+        return;
+      }
+      var label = button.textContent;
+      button.disabled = true;
+      button.textContent = "正在生成考卷…";
+      if (message) {
+        message.className = "generate-message is-working";
+        message.textContent = "模型正在根据错题摘要出卷，通常需要几十秒，请保持本页打开。";
+      }
+      fetch("/api/paper/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ student: student })
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          return { ok: response.ok, data: data };
+        });
+      }).then(function (result) {
+        if (!result.ok || !result.data.ok) {
+          throw new Error(result.data.error || "生成失败，请稍后重试。");
+        }
+        if (message) {
+          message.className = "generate-message";
+          message.textContent = "考卷生成完成，正在打开…";
+        }
+        window.location.href = "/paper/" + result.data.paper_id;
+      }).catch(function (error) {
+        button.disabled = false;
+        button.textContent = label;
+        if (message) {
+          message.className = "generate-message is-error";
+          message.textContent = error.message || "生成失败，请稍后重试。";
+        }
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initDashboardTabs();
+    initMistakeFilters();
+    initStudentPicker();
+    initBriefCopy();
+    initPaperGeneration();
+  });
+})();
+</script>
+</body>
+</html>

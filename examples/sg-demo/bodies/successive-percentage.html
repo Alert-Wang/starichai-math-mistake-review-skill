@@ -1,0 +1,101 @@
+<header class="sheet-meta">
+  <p class="tag">Primary 6 · Standard Maths</p>
+  <p class="tag">Number &amp; Algebra · Percentage</p>
+  <p class="tag">Word problem · 3 marks</p>
+</header>
+
+<section id="question">
+  <h2>1. The question</h2>
+  <div class="question-box">
+    <p>A jacket costs $200. In a sale, its price is reduced by 20%. At the cashier, a further 10% is taken off the sale price. How much does the jacket cost after both reductions? <span class="marks">[3]</span></p>
+  </div>
+</section>
+
+<section id="topic">
+  <h2>2. Topic</h2>
+  <p>Number and Algebra → Percentage → successive percentage discounts.</p>
+  <p>Skill tested: taking a second percentage of the new price, not the usual price.</p>
+</section>
+
+<section id="diagnosis">
+  <h2>3. What went wrong</h2>
+  <div class="oops">
+    <p>You wrote \(20\% + 10\% = 30\%\), then \(70\%\) of $200 = $140.</p>
+    <p>The second 10% is taken off the <strong>sale price</strong>, not the usual price. Test $140: after 20% off, the sale price is $160. The cashier then takes 10% of $160 = $16 off, so the final price is $144, not $140.</p>
+  </div>
+  <p>Your calculation \(70\%\) of $200 = $140 is correct for a single 30% discount. The part to check is whether the two discounts use the same whole.</p>
+</section>
+
+<section id="insight">
+  <h2>4. Key insight</h2>
+  <p class="insight">When a percentage discount is taken off the discounted price, the new price is its whole. Work out the sale price first, then take the second percentage of that price.</p>
+</section>
+
+<section id="solution">
+  <h2>5. Worked solution</h2>
+  <figure class="diagram">
+    <svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two percentage bars. Usual price $200: 20% off leaves a sale price of $160. Sale price $160 as a new whole: 10% off leaves a final price of $144.">
+      <g font-size="25" fill="#19213a">
+        <text x="80" y="38">Usual price = $200 (100%)</text>
+        <text x="80" y="146">Sale price = $160 (new 100%)</text>
+      </g>
+      <g stroke="#19213a" stroke-width="2.5">
+        <rect x="80" y="60" width="88" height="44" fill="#ffc2d9"/>
+        <rect x="168" y="60" width="352" height="44" fill="#c8f3ea"/>
+        <rect x="80" y="168" width="44" height="44" fill="#ffc2d9"/>
+        <rect x="124" y="168" width="396" height="44" fill="#c8f3ea"/>
+      </g>
+      <g font-size="22" text-anchor="middle" fill="#19213a">
+        <text x="124" y="90">20%</text>
+        <text x="102" y="198">10%</text>
+      </g>
+      <g font-size="24" text-anchor="middle" fill="#19213a">
+        <text x="344" y="90">sale price $160</text>
+        <text x="322" y="198">final price $144</text>
+      </g>
+    </svg>
+    <figcaption>Each bar is its own whole. The sale price ($160) is the new 100% for the second discount.</figcaption>
+  </figure>
+  <ol class="working">
+    <li>First discount: \(20\%\) of $200 = $40.</li>
+    <li>Sale price = $200 − $40 = $160.</li>
+    <li>Second discount: \(10\%\) of $160 = $16.</li>
+    <li>Final price = $160 − $16 = $144.</li>
+  </ol>
+  <p>Check: \(80\%\) of $200 = $160, then \(90\%\) of $160 = $144. ✓</p>
+  <p class="answer">The jacket costs $144 after both reductions.</p>
+</section>
+
+<section id="practice">
+  <h2>6. Try these</h2>
+
+  <article class="practice-q">
+    <h3>Practice 1</h3>
+    <p>A bicycle costs $400. It is discounted by 25%, then a further 10% is taken off the discounted price. What is the final price? <span class="marks">[3]</span></p>
+    <details>
+      <summary>Show solution</summary>
+      <ol class="working">
+        <li>First discount: \(25\%\) of $400 = $100.</li>
+        <li>Discounted price = $400 − $100 = $300.</li>
+        <li>Second discount: \(10\%\) of $300 = $30.</li>
+        <li>Final price = $300 − $30 = $270.</li>
+      </ol>
+      <p class="answer">The final price is $270.</p>
+    </details>
+  </article>
+
+  <article class="practice-q">
+    <h3>Practice 2</h3>
+    <p>A phone costs $800. A 20% discount is given, then an additional 5% is taken off the discounted price. How much is the total discount? <span class="marks">[3]</span></p>
+    <details>
+      <summary>Show solution</summary>
+      <ol class="working">
+        <li>First discount: \(20\%\) of $800 = $160.</li>
+        <li>Discounted price = $800 − $160 = $640.</li>
+        <li>Second discount: \(5\%\) of $640 = $32.</li>
+        <li>Total discount = $160 + $32 = $192.</li>
+      </ol>
+      <p class="answer">The total discount is $192.</p>
+    </details>
+  </article>
+</section>

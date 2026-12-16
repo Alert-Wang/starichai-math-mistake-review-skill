@@ -5,140 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
 <!--KATEX--><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha512-aOFyMMzZF7l7ei3vOKgQiRhZnYqk9YC/uMzl4T0j5N5D3Kul+QAFU8ssENDRMAqr/lxDOjMF69dSYJ8HYqY+WQ==" crossorigin="anonymous" referrerpolicy="no-referrer"><!--/KATEX-->
-<style>
-  :root {
-    --ink: #1d2430;
-    --muted: #5b6575;
-    --line: #e3e7ee;
-    --accent: #1f5fa8;
-    --accent-soft: #eaf2fb;
-    --good: #1e7a46;
-    --good-soft: #e9f6ef;
-    --warn: #9a5b00;
-    --warn-soft: #fff4e0;
-    --oops: #b03a2e;
-    --oops-soft: #fdeeee;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: #f6f7f9;
-    color: var(--ink);
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-  }
-  main {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 20px 16px 40px;
-    background: #fff;
-    min-height: 100vh;
-  }
-  h1 { font-size: 1.45rem; line-height: 1.3; margin: 0.2em 0 0.4em; }
-  h2 {
-    font-size: 1.12rem;
-    margin: 1.6em 0 0.6em;
-    padding-bottom: 0.25em;
-    border-bottom: 2px solid var(--line);
-    color: var(--accent);
-  }
-  h3 { font-size: 1.02rem; margin: 1.2em 0 0.4em; }
-  p, li { overflow-wrap: anywhere; }
-  .sheet-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; padding: 0; }
-  .sheet-meta p { margin: 0; }
-  .tag {
-    display: inline-block;
-    font-size: 0.82rem;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .check {
-    margin: 12px 0;
-    padding: 10px 14px;
-    border-left: 4px solid var(--warn);
-    background: var(--warn-soft);
-    border-radius: 6px;
-  }
-  .question-box {
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #fcfcfd;
-  }
-  .marks { color: var(--muted); white-space: nowrap; }
-  .oops {
-    padding: 10px 14px;
-    border-left: 4px solid var(--oops);
-    background: var(--oops-soft);
-    border-radius: 6px;
-  }
-  .insight {
-    padding: 10px 14px;
-    border-left: 4px solid var(--good);
-    background: var(--good-soft);
-    border-radius: 6px;
-    font-weight: 600;
-  }
-  ol.working { padding-left: 1.3em; }
-  ol.working li { margin: 0.35em 0; }
-  .reason { color: var(--muted); font-size: 0.92em; }
-  .answer {
-    font-weight: 700;
-    padding: 6px 10px;
-    border: 2px solid var(--ink);
-    border-radius: 6px;
-    display: inline-block;
-  }
-  figure.diagram { margin: 12px 0; text-align: center; }
-  figure.diagram svg { width: 100%; max-width: 560px; height: auto; }
-  figure.diagram figcaption { font-size: 0.85rem; color: var(--muted); }
-  .practice-q {
-    margin: 14px 0;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-  }
-  details { margin-top: 10px; }
-  summary {
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--accent);
-    padding: 6px 0;
-  }
-  #parent-note {
-    margin-top: 2em;
-    padding: 12px 14px;
-    background: #f7f7fb;
-    border-radius: 8px;
-    font-size: 0.95rem;
-  }
-  #parent-note h2 { color: var(--muted); border: 0; margin-top: 0.2em; }
-  .katex { font-size: 1.12em; }
-  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
-  table { border-collapse: collapse; margin: 8px 0; }
-  td, th { border: 1px solid var(--line); padding: 4px 10px; }
-  .no-katex {
-    display: none;
-    font-size: 0.85rem;
-    padding: 8px 12px;
-    background: var(--warn-soft);
-    border-radius: 6px;
-  }
-  footer { margin-top: 2.5em; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
-  @media print {
-    body { background: #fff; font-size: 12pt; }
-    main { max-width: none; padding: 0; }
-    .practice-q, figure.diagram { break-inside: avoid; }
-    summary { color: var(--ink); }
-  }
-</style>
+<style>{{STYLE}}</style>
 </head>
 <body>
-<main>
+<main class="sheet" id="sheet">
+{{APPBAR}}
+<header class="sheet-hero">
+  <div class="hero-copy">
+    <p class="hero-kicker">Maths mistake review</p>
+    <h1>{{TITLE}}</h1>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <circle cx="160" cy="48" r="34" fill="#ff7eb6" stroke="#19213a" stroke-width="3"/>
+      <polygon points="96,100 154,100 125,52" fill="#ffd23f" stroke="#19213a" stroke-width="3"/>
+      <path d="M16 104 C36 76 54 132 74 104 C94 76 112 132 132 104" fill="none" stroke="#2ec4b6" stroke-width="7" stroke-linecap="round"/>
+      <path d="M16 24 L40 24 L28 44 L52 44 L40 64 L64 64" fill="none" stroke="#8a5cff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="190" cy="116" r="12" fill="#4d96ff" stroke="#19213a" stroke-width="3"/>
+      <g fill="#19213a">
+        <circle cx="70" cy="40" r="3"/><circle cx="82" cy="34" r="3"/><circle cx="72" cy="28" r="3"/>
+        <circle cx="204" cy="80" r="3"/><circle cx="214" cy="88" r="3"/><circle cx="202" cy="94" r="3"/>
+      </g>
+      <line x1="144" y1="140" x2="204" y2="140" stroke="#19213a" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
 <!--KATEX--><p class="no-katex" id="no-katex">Maths symbols need an internet connection to display neatly. Text like \( \frac{1}{2} \) means a maths expression.</p><!--/KATEX-->
-<h1>{{TITLE}}</h1>
 {{BODY}}
 <footer>
   <p>Made with AI from a photo of a past mistake. The answers were checked, but if something looks wrong, ask your teacher or a parent. {{GENERATED}}</p>
@@ -165,5 +57,250 @@
   });
 </script>
 <!--/KATEX-->
+<script>
+(function () {
+  "use strict";
+
+  var TAB_LABELS = {
+    question: "Question",
+    topic: "Topic",
+    diagnosis: "What went wrong",
+    insight: "Key insight",
+    solution: "Solution",
+    practice: "Practice",
+    "parent-note": "Parent note"
+  };
+  var TAB_COLORS = {
+    question: ["var(--yellow-soft)", "var(--yellow)"],
+    topic: ["var(--teal-soft)", "var(--teal)"],
+    diagnosis: ["var(--coral-soft)", "var(--coral)"],
+    insight: ["var(--green-soft)", "var(--green)"],
+    solution: ["var(--purple-soft)", "var(--purple)"],
+    practice: ["var(--blue-soft)", "var(--blue)"],
+    "parent-note": ["var(--pink-soft)", "var(--pink)"]
+  };
+
+  function initSheetTabs() {
+    var sheet = document.querySelector("main.sheet");
+    if (!sheet) return;
+    var sections = Array.prototype.slice.call(sheet.children).filter(function (node) {
+      return node.tagName === "SECTION" && node.id;
+    });
+    if (sections.length < 2) return;
+
+    var nav = document.createElement("nav");
+    nav.className = "sheet-tabs";
+    nav.setAttribute("role", "tablist");
+    nav.setAttribute("aria-label", "Review sections");
+    sheet.insertBefore(nav, sections[0]);
+
+    var tabs = [];
+    var currentId = null;
+
+    function findSection(id) {
+      for (var i = 0; i < sections.length; i += 1) {
+        if (sections[i].id === id) return sections[i];
+      }
+      return null;
+    }
+    function headingLabel(section) {
+      var heading = section.querySelector("h2");
+      return heading ? heading.textContent.replace(/^\s*\d+\.\s*/, "").trim() : section.id;
+    }
+    function revealTab(button) {
+      if (!button) return;
+      var left = button.offsetLeft;
+      var right = left + button.offsetWidth;
+      if (left < nav.scrollLeft) {
+        nav.scrollLeft = Math.max(0, left - 12);
+      } else if (right > nav.scrollLeft + nav.clientWidth) {
+        nav.scrollLeft = right - nav.clientWidth + 12;
+      }
+    }
+    function alignPanel(section, smooth) {
+      var navRect = nav.getBoundingClientRect();
+      var top = section.getBoundingClientRect().top + window.pageYOffset;
+      if (top < window.pageYOffset + navRect.height + 8) {
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({
+          top: Math.max(0, top - navRect.height - 10),
+          behavior: (smooth && !reduce) ? "smooth" : "auto"
+        });
+      }
+    }
+    function activate(id, options) {
+      options = options || {};
+      var target = findSection(id) || sections[0];
+      if (!target) return;
+      currentId = target.id;
+      sections.forEach(function (section) {
+        var active = section === target;
+        section.hidden = !active;
+        section.classList.toggle("is-active", active);
+        section.classList.add("sheet-panel");
+        section.setAttribute("role", "tabpanel");
+        section.setAttribute("aria-labelledby", "tab-" + section.id);
+      });
+      tabs.forEach(function (tab) {
+        var active = tab.dataset.panel === target.id;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.setAttribute("tabindex", active ? "0" : "-1");
+        if (active) revealTab(tab);
+      });
+      if (options.updateHash !== false && window.history && window.history.replaceState) {
+        try {
+          window.history.replaceState(null, "", "#" + target.id);
+        } catch (ignore) { /* file:// in some browsers */ }
+      }
+      if (options.scroll) alignPanel(target, true);
+    }
+
+    sections.forEach(function (section) {
+      var button = document.createElement("button");
+      var palette = TAB_COLORS[section.id] || ["var(--cream)", "var(--purple)"];
+      button.type = "button";
+      button.className = "sheet-tab";
+      button.id = "tab-" + section.id;
+      button.dataset.panel = section.id;
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-controls", section.id);
+      button.setAttribute("aria-selected", "false");
+      button.setAttribute("tabindex", "-1");
+      button.style.setProperty("--tab-bg", palette[0]);
+      button.style.setProperty("--tab-on", palette[1]);
+      button.textContent = TAB_LABELS[section.id] || headingLabel(section);
+      button.addEventListener("click", function () {
+        activate(section.id, { scroll: true, updateHash: true });
+      });
+      nav.appendChild(button);
+      tabs.push(button);
+    });
+
+    nav.addEventListener("keydown", function (event) {
+      var index = tabs.indexOf(document.activeElement);
+      if (index < 0) return;
+      var next = index;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      var tab = tabs[next];
+      activate(tab.dataset.panel, { scroll: true, updateHash: true });
+      tab.focus();
+    });
+
+    window.addEventListener("hashchange", function () {
+      var id = decodeURIComponent(window.location.hash.slice(1));
+      if (findSection(id) && id !== currentId) activate(id, { scroll: true });
+    });
+
+    document.addEventListener("beforeprint", function () {
+      sections.forEach(function (section) { section.hidden = false; });
+    });
+    document.addEventListener("afterprint", function () {
+      if (currentId) activate(currentId, {});
+    });
+
+    var initial = decodeURIComponent(window.location.hash.slice(1));
+    var hasHash = Boolean(initial && findSection(initial));
+    if (!hasHash) {
+      initial = findSection("question") ? "question" : sections[0].id;
+    }
+      activate(initial, { updateHash: false });
+      if (!hasHash) {
+        window.scrollTo(0, 0);
+      }
+    if (hasHash) {
+      alignPanel(findSection(initial), false);
+    }
+  }
+
+  function initPracticeTools() {
+    var practice = document.querySelector("#practice");
+    if (!practice || !practice.querySelectorAll) return;
+    var details = practice.querySelectorAll("details");
+    if (!details.length) return;
+    var tools = document.createElement("div");
+    tools.className = "panel-tools";
+    tools.setAttribute("aria-label", "Practice solution controls");
+    var openButton = document.createElement("button");
+    var closeButton = document.createElement("button");
+    openButton.type = "button";
+    closeButton.type = "button";
+    openButton.className = "btn btn-good";
+    closeButton.className = "btn btn-ghost";
+    openButton.textContent = "Open all solutions";
+    closeButton.textContent = "Close all";
+    openButton.addEventListener("click", function () {
+      details.forEach(function (detail) { detail.open = true; });
+    });
+    closeButton.addEventListener("click", function () {
+      details.forEach(function (detail) { detail.open = false; });
+    });
+    tools.appendChild(openButton);
+    tools.appendChild(closeButton);
+    var heading = practice.querySelector("h2");
+    if (heading && heading.parentNode) {
+      heading.parentNode.insertBefore(tools, heading.nextSibling);
+    } else {
+      practice.insertBefore(tools, practice.firstChild);
+    }
+  }
+
+  function initReviewBar() {
+    var bar = document.querySelector(".study-bar");
+    if (!bar) return;
+    var mistakeId = Number(bar.dataset.mistakeId);
+    if (!mistakeId) return;
+    var status = bar.querySelector(".study-status");
+    var buttons = Array.prototype.slice.call(bar.querySelectorAll("[data-review-result]"));
+    var labels = { got_it: "Got it", needs_practice: "Needs practice" };
+
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var result = button.dataset.reviewResult;
+        if (!labels[result]) return;
+        buttons.forEach(function (item) { item.disabled = true; });
+        fetch("/api/review", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mistake_id: mistakeId, result: result })
+        }).then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.json();
+        }).then(function (data) {
+          if (status) {
+            status.textContent = data.status_label || labels[result];
+            status.classList.add("is-just-saved");
+            window.setTimeout(function () { status.classList.remove("is-just-saved"); }, 900);
+          }
+          buttons.forEach(function (item) {
+            var active = item.dataset.reviewResult === result;
+            item.classList.toggle("is-saved", active);
+            item.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+        }).catch(function () {
+          if (status) status.textContent = "Could not save — try again";
+        }).finally(function () {
+          buttons.forEach(function (item) { item.disabled = false; });
+        });
+      });
+    });
+
+    var printButton = bar.querySelector('[data-action="print"]');
+    if (printButton) {
+      printButton.addEventListener("click", function () { window.print(); });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initSheetTabs();
+    initPracticeTools();
+    initReviewBar();
+  });
+})();
+</script>
 </body>
 </html>

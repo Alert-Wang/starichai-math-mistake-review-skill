@@ -6,6 +6,7 @@ Run: python3 -m unittest discover -s tests -v
 import importlib.util
 import io
 import re
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -14,6 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "sg-math-mistake-review"
 SCRIPT = SKILL / "scripts" / "build_worksheet.py"
+if str(SKILL / "scripts") not in sys.path:
+    sys.path.insert(0, str(SKILL / "scripts"))
 
 spec = importlib.util.spec_from_file_location("build_worksheet", SCRIPT)
 bw = importlib.util.module_from_spec(spec)
@@ -261,6 +264,7 @@ class BuildTest(unittest.TestCase):
             self.assertNotIn("<details>", preview)
             self.assertIn("<details open>", preview)
             self.assertIn("width: 390px", preview)
+            self.assertIn(".sheet-panel[hidden] { display: block !important; }", preview)
 
     def test_general_statements_listed(self):
         found = bw.general_statements(example_body())
@@ -270,6 +274,35 @@ class BuildTest(unittest.TestCase):
     def test_slug_fallback_for_non_ascii_title(self):
         self.assertTrue(bw.slugify("分数应用题").startswith("review-sheet-"))
         self.assertEqual(bw.slugify("Sec 3: Circle   properties!"), "sec-3-circle-properties.html")
+
+    def test_build_page_inlines_theme_and_can_add_app_bar(self):
+        page = bw.build_page(
+            "T", example_body(),
+            app_bar='<div class="study-bar" data-mistake-id="7"></div>',
+        )
+        self.assertIn('data-mistake-id="7"', page)
+        self.assertIn("initSheetTabs", page)
+        self.assertIn(".sheet-tabs", page)
+        self.assertIn("--yellow", page)
+        self.assertNotIn("{{", page)
+
+    def test_build_can_record_to_sqlite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            body_path = Path(tmp) / "body.html"
+            body_path.write_text(example_body(), encoding="utf-8")
+            db_path = Path(tmp) / "mistakes.db"
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = bw.main([
+                    "--title", "Recorded sheet", "--body", str(body_path),
+                    "--out-dir", tmp, "--record-student", "Child A", "--db", str(db_path),
+                ])
+            self.assertEqual(code, 0)
+            self.assertIn("Recorded in mistake book", out.getvalue())
+            import mistake_store as store
+            rows = store.list_mistakes("Child A", db_path=db_path)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["title"], "Recorded sheet")
 
 
 if __name__ == "__main__":

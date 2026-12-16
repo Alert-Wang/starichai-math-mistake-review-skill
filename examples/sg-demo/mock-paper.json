@@ -1,0 +1,46 @@
+{
+  "title": "Fractions of a remainder and successive discounts",
+  "instructions": "Show all your working clearly. Write your answers in the spaces provided.",
+  "questions": [
+    {
+      "skill": "knowing which whole each fraction is taken of.",
+      "topic": "Fractions",
+      "marks": 4,
+      "question": "A shop had some files. On Monday it sold \\(\\frac{1}{4}\\) of the files. On Tuesday it sold \\(\\frac{2}{3}\\) of the remaining files. It then had 18 files left. How many files did the shop have at first?",
+      "answer": "72 files",
+      "explanation": "Use 4 units for all the files. Monday sells 1 unit, leaving 3 units. Tuesday sells \\(\\frac{2}{3}\\) of 3 units = 2 units, leaving 1 unit. 1 unit = 18, so 4 units = 72."
+    },
+    {
+      "skill": "taking a second percentage of the new price, not the usual price.",
+      "topic": "Percentage",
+      "marks": 4,
+      "question": "A laptop costs $1200. It is discounted by 10%. A further 5% is then taken off the discounted price. What is the final price?",
+      "answer": "$1026",
+      "explanation": "First discount: 10% of $1200 = $120, so the discounted price is $1080. Second discount: 5% of $1080 = $54, so the final price is $1080 − $54 = $1026."
+    },
+    {
+      "skill": "knowing which whole each fraction is taken of.",
+      "topic": "Fractions",
+      "marks": 4,
+      "question": "In the morning, \\(\\frac{2}{5}\\) of the water in a tank was used. In the afternoon, \\(\\frac{1}{2}\\) of the remaining water was used. There were 36 litres left. How many litres were in the tank at first?",
+      "answer": "120 litres",
+      "explanation": "Use 10 units. Morning uses 4 units, leaving 6. Afternoon uses \\(\\frac{1}{2}\\) of 6 units = 3 units, leaving 3 units. 3 units = 36 litres, so 1 unit = 12 litres. 10 units = 120 litres."
+    },
+    {
+      "skill": "taking a second percentage of the new price, not the usual price.",
+      "topic": "Percentage",
+      "marks": 4,
+      "question": "A bag costs $250. A 20% discount is given, then an additional 10% is taken off the discounted price. How much is the total discount?",
+      "answer": "$70",
+      "explanation": "20% of $250 = $50, so the discounted price is $200. 10% of $200 = $20. Total discount = $50 + $20 = $70."
+    },
+    {
+      "skill": "knowing which whole each fraction is taken of.",
+      "topic": "Fractions",
+      "marks": 4,
+      "question": "Ali spent \\(\\frac{3}{7}\\) of his money on books and \\(\\frac{1}{2}\\) of the remainder on food. He had $40 left. How much money did he have at first?",
+      "answer": "$140",
+      "explanation": "Use 7 units. Books use 3 units, leaving 4. Food uses \\(\\frac{1}{2}\\) of 4 units = 2 units, leaving 2 units. 2 units = $40, so 1 unit = $20. 7 units = $140."
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 # Output template — the review-sheet body
 
 You write only the **body fragment**. `scripts/build_worksheet.py` checks it and wraps it in
-`assets/template.html` (page title, styles, KaTeX maths rendering, footer). Do not write `<html>`,
-`<head>`, `<style>` or `<script>`; the builder rejects them.
+`assets/template.html` (page title, Memphis theme, clickable section tabs, KaTeX maths rendering,
+footer). The builder adds the tab bar and interaction; do not write `<html>`, `<head>`, `<style>`,
+`<script>`, tab markup or event attributes. The existing section order and markup stay the same.
 
 ## Section order and rules
 

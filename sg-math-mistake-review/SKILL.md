@@ -2,11 +2,14 @@
 name: sg-math-mistake-review
 description: >-
   Turns a photo of a Singapore student's wrong maths answer (Primary 1-6 / PSLE, or Secondary 1-4
-  G1/G2/G3 Mathematics and Additional Mathematics) into a mobile-friendly review sheet: the question
+  G1/G2/G3 Mathematics and Additional Mathematics) into an interactive, tabbed mobile-friendly review
+  sheet: the question
   restated, the MOE syllabus topic, what went wrong, the key insight, a worked solution in Singapore
   exam style (model drawing for primary, full working with stated reasons for secondary), and two
   same-skill practice questions with hidden solutions, with SVG diagrams where they help, checked
-  answers and an optional Chinese note for parents. Use it whenever someone shares a Singapore school maths
+  answers and an optional Chinese note for parents. It can save sheets into a local SQLite mistake book
+  for offline progress summaries and generate one-click targeted practice papers through an
+  OpenAI-compatible model API. Use it whenever someone shares a Singapore school maths
   question, worksheet, assessment book page or exam paper (photo or text) and wants it explained,
   corrected, made into a mistake review or 错题本, or wants similar practice questions, even if they
   only mention PSLE, Primary 4, Sec 2, Express, G3, O-Level, SEC, E-Math, A-Math or a Singapore
@@ -47,6 +50,11 @@ child hasn't learnt does more harm than no sheet, so the checks below are not op
    cannot match maths, e.g. `Lim Jia Hui (21),Lim Jia Hui,5 Kindness,Index No: 17`; never a bare
    short number, class code or surname on its own ("Tan" would block tan θ); the build fails if any
    appears on the sheet. The paper's own label is not needed on the sheet).
+   On a normal local machine, also append `--record-student "<alias>"` (for example `"default"` or a
+   short nickname such as `"Child A"`) so the sheet is saved in the local SQLite mistake book too.
+   Ask the operator once for the alias if it is not known; if you cannot ask, use `"default"`. Never
+   put the alias or any personal detail on the sheet. If you are in a sandbox without local storage,
+   omit the flag and continue with the standalone HTML.
    If it prints `NOT BUILT`, fix every listed problem and run it again. Never hand over a sheet the
    builder rejected. It also prints `TEST THESE GENERAL STATEMENTS`: go through every line (Verification,
    below), fix or delete what fails, and rebuild. Without a shell, output the body and say it was not machine-checked.
@@ -57,6 +65,9 @@ child hasn't learnt does more harm than no sheet, so the checks below are not op
 8. **Reply to the operator** in their language: the file (a download/attachment in a chat app, the
    path on a computer), a short summary (the mistake per part + the key idea), and every ⚠ item, or "nothing needs
    checking". If the operator wrote in Chinese, reply in Chinese; the sheet stays English.
+   If the sheet was recorded, also give the student alias and mention the local dashboard command
+   `python3 <this skill's folder>/scripts/study_app.py --open` (or the server URL if the operator
+   already has it running).
 
 ## Level and track
 
@@ -168,6 +179,50 @@ the same points in your chat reply in the operator's language.
 Title: name the skill, not the child or the paper, e.g. "Fraction of a remainder (before and after)",
 "Angles in the same segment", "Compound interest: finding the rate".
 
+## Local mistake book
+
+The built page has clickable section tabs and a Memphis-inspired interactive style. When the builder
+is run with `--record-student "<alias>"`, it also stores the sheet in a local SQLite database. The
+default file is `~/.sg-math-mistake-review/mistakes.db`; set `--db PATH` on the command or the
+`SG_MISTAKE_DB` environment variable to use another file. The database contains the sheet body, the
+extracted question, diagnosis, insight, answer and practice questions, level/topic/skill metadata,
+timestamps and review results. Use a local nickname, not a full legal name; the sheet itself remains
+anonymous.
+
+- `python3 <this skill's folder>/scripts/study_app.py --open` — local dashboard with mistakes,
+  topic/skill summaries, a copyable brief for an offline LLM and a "考卷" tab. It listens on
+  `127.0.0.1:8765` by default. It does not call a model until the operator clicks the generate button.
+- `python3 <this skill's folder>/scripts/mistake_store.py list --student "<alias>"` — list saved mistakes.
+- `python3 <this skill's folder>/scripts/mistake_store.py brief --student "<alias>" --out brief.md` —
+  Markdown brief with totals, weak topics/skills, every mistake and a suggested LLM prompt.
+- `python3 <this skill's folder>/scripts/mistake_store.py export --student "<alias>" --out mistakes.json`
+  — structured JSON for offline analysis.
+- `python3 <this skill's folder>/scripts/mistake_store.py review --id N --result needs_practice` — save a
+  review result from the terminal; the "Got it" / "Needs practice" buttons on a sheet served by the
+  local app save the same kind of result.
+
+The "考卷" tab can generate a targeted practice paper for the selected student with one click. It
+sends a sanitised brief (no student alias and no local database path) to an OpenAI-compatible chat
+API. Set it up in the dashboard's model settings, or with:
+
+- `SG_MISTAKE_LLM_BASE_URL` (default `https://api.deepseek.com`)
+- `SG_MISTAKE_LLM_MODEL` (default `deepseek-chat`)
+- `SG_MISTAKE_LLM_API_KEY` or `DEEPSEEK_API_KEY`
+
+The API key can also be saved locally from the settings form in `~/.sg-math-mistake-review/llm.json`
+(permission 0600). Environment variables take priority. Localhost endpoints can run without a key.
+Generated papers are stored in SQLite and open at `/paper/<id>` as a separate paper-styled page: a
+printed question sheet on a desk, and a handwritten blue-ink answer key. The two views have separate
+print buttons. If the model is not configured, the button is disabled and the UI says so; never
+pretend a generated paper came from a live model in that state.
+
+If the operator asks you to analyse the book and produce targeted practice, use the exported brief as
+the source of truth: rank weak topics/skills from `needs_practice` and unreviewed records, keep to the
+student's level and Singapore methods, and include answers. Do not invent mistakes that are not in the
+database. For a targeted paper, use the dashboard's 考卷 tab (one-click model generation) or build one
+from the exported brief. The builder's strict one-mistake sheet format (exactly two practice questions)
+is not the right tool for a multi-question paper.
+
 ## Files
 
 - `references/primary-psle.md` — P1–P6 syllabus scope by level, PSLE format, model method, heuristics.
@@ -176,5 +231,10 @@ Title: name the skill, not the child or the paper, e.g. "Fraction of a remainder
 - `references/terminology.md` — Chinese → Singapore English maths terms (for the parent note and Chinese-speaking operators).
 - `references/diagrams.md` — SVG rules and ready-made bar model, geometry and graph patterns.
 - `references/output-template.md` — the body structure and a complete example.
-- `scripts/build_worksheet.py` — checks the body and builds the HTML page (Python 3.8+, standard library).
-- `assets/template.html` — page shell (mobile layout, KaTeX maths rendering, print styles).
+- `scripts/build_worksheet.py` — checks the body, builds the interactive HTML page and optionally records it in SQLite.
+- `scripts/mistake_store.py` — SQLite schema, parsing, summaries, briefs and JSON export.
+- `scripts/study_app.py` — local dashboard/server with review buttons and the LLM brief.
+- `scripts/paper_generator.py` — OpenAI-compatible model config, targeted-paper prompt, API call and validation.
+- `assets/template.html`, `assets/memphis.css` — page shell, tab/keyboard/print behaviour and Memphis theme.
+- `assets/dashboard.html`, `assets/app.css` — local dashboard markup, filtering, copy-to-LLM and its styles.
+- `assets/paper.html`, `assets/paper.css` — paper-styled targeted exam sheet, handwritten ink answer key and print actions.

@@ -1,0 +1,95 @@
+<header class="sheet-meta">
+  <p class="tag">Sec 3 · G3 Maths</p>
+  <p class="tag">Geometry &amp; Measurement · Trigonometry</p>
+  <p class="tag">4 marks</p>
+</header>
+
+<section id="question">
+  <h2>1. The question</h2>
+  <div class="question-box">
+    <p>In triangle ABC, AB = 8 cm, AC = 11 cm and angle BAC = 52°.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Triangle ABC with AB = 8 cm, AC = 11 cm and angle A = 52 degrees.">
+        <polygon points="80,360 368,360 323.8,47.9" fill="none" stroke="#1d2430" stroke-width="2.5"/>
+        <path d="M120,360 A40,40 0 0 0 104.6,328.5" fill="none" stroke="#1d2430" stroke-width="2"/>
+        <g fill="#1d2430"><circle cx="80" cy="360" r="4"/><circle cx="368" cy="360" r="4"/><circle cx="323.8" cy="47.9" r="4"/></g>
+        <g font-size="26" font-weight="bold" fill="#1d2430" text-anchor="middle">
+          <text x="62" y="390">A</text><text x="388" y="390">B</text><text x="324" y="34">C</text>
+        </g>
+        <g font-size="24" fill="#1d2430" text-anchor="middle">
+          <text x="224" y="394">8 cm</text><text x="170" y="196">11 cm</text><text x="146" y="340">52°</text>
+        </g>
+      </svg>
+    </figure>
+    <p>(a) Find BC. <span class="marks">[2]</span></p>
+    <p>(b) Find the area of triangle ABC. <span class="marks">[2]</span></p>
+  </div>
+</section>
+
+<section id="topic">
+  <h2>2. Topic</h2>
+  <p>Geometry and Measurement → Pythagoras' theorem and trigonometry → cosine rule; area = ½ab sin C.</p>
+  <p>Skill tested: choosing the right tool when a triangle has no right angle.</p>
+</section>
+
+<section id="diagnosis">
+  <h2>3. What went wrong</h2>
+  <div class="oops">
+    <p>(a) You used Pythagoras' theorem: BC² = 8² + 11². Pythagoras only works when the angle between the two sides is 90°. Here angle A is 52°.</p>
+  </div>
+  <div class="oops">
+    <p>(b) ½ × 8 × 11 uses AC as the height, but AC is not perpendicular to AB. You need the height, or the formula ½ab sin C.</p>
+  </div>
+</section>
+
+<section id="insight">
+  <h2>4. Key insight</h2>
+  <p class="insight">Two sides and the angle between them (SAS), no right angle: use the cosine rule for the third side and ½ab sin C for the area.</p>
+</section>
+
+<section id="solution">
+  <h2>5. Worked solution</h2>
+  <h3>(a)</h3>
+  <ol class="working">
+    <li>\(BC^2 = AB^2 + AC^2 - 2(AB)(AC)\cos \angle BAC\) <span class="reason">(cosine rule)</span></li>
+    <li>\(BC^2 = 8^2 + 11^2 - 2(8)(11)\cos 52^\circ = 76.643\ldots\)</li>
+    <li>\(BC = \sqrt{76.643\ldots} = 8.7546\ldots\)</li>
+  </ol>
+  <p class="answer">BC = 8.75 cm (3 s.f.)</p>
+  <h3>(b)</h3>
+  <ol class="working">
+    <li>Area \(= \tfrac{1}{2}(AB)(AC)\sin \angle BAC = \tfrac{1}{2}(8)(11)\sin 52^\circ = 34.672\ldots\)</li>
+  </ol>
+  <p class="answer">Area = 34.7 cm² (3 s.f.)</p>
+</section>
+
+<section id="practice">
+  <h2>6. Try these</h2>
+
+  <article class="practice-q">
+    <h3>Practice 1</h3>
+    <p>In triangle PQR, PQ = 9 cm, PR = 13 cm and angle QPR = 47°.</p>
+    <p>(a) Find QR. <span class="marks">[2]</span> (b) Find the area of triangle PQR. <span class="marks">[2]</span></p>
+    <details>
+      <summary>Show solution</summary>
+      <p>(a) \(QR^2 = 9^2 + 13^2 - 2(9)(13)\cos 47^\circ = 90.412\ldots\), so \(QR = 9.5085\ldots\) <span class="reason">(cosine rule)</span></p>
+      <p class="answer">QR = 9.51 cm (3 s.f.)</p>
+      <p>(b) Area \(= \tfrac{1}{2}(9)(13)\sin 47^\circ = 42.784\ldots\)</p>
+      <p class="answer">Area = 42.8 cm² (3 s.f.)</p>
+    </details>
+  </article>
+
+  <article class="practice-q">
+    <h3>Practice 2</h3>
+    <p>A triangle has sides 7 cm, 10 cm and 12 cm. Find its largest angle. <span class="marks">[3]</span></p>
+    <details>
+      <summary>Show solution</summary>
+      <ol class="working">
+        <li>The largest angle is opposite the longest side, 12 cm.</li>
+        <li>\(\cos\theta = \dfrac{7^2 + 10^2 - 12^2}{2(7)(10)} = \dfrac{5}{140}\) <span class="reason">(cosine rule)</span></li>
+        <li>\(\theta = 87.953\ldots^\circ\)</li>
+      </ol>
+      <p class="answer">Largest angle = 88.0° (1 d.p.)</p>
+    </details>
+  </article>
+</section>

@@ -25,6 +25,10 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 TEMPLATE = SKILL_DIR / "assets" / "template.html"
+STYLE = SKILL_DIR / "assets" / "memphis.css"
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
 
 REQUIRED_SECTIONS = ["question", "topic", "diagnosis", "insight", "solution", "practice"]
 PRACTICE_COUNT = 2
@@ -349,7 +353,7 @@ def slugify(title):
     return slug + ".html"
 
 
-def build_page(title, body, lang="en"):
+def build_page(title, body, lang="en", app_bar=""):
     template = TEMPLATE.read_text(encoding="utf-8")
     if "\\(" not in body and "\\[" not in body:
         # No maths on the page: drop KaTeX so the sheet works offline without a warning.
@@ -360,13 +364,20 @@ def build_page(title, body, lang="en"):
     page = template.replace("{{LANG}}", html.escape(lang, quote=True))
     page = page.replace("{{TITLE}}", html.escape(title.strip()))
     page = page.replace("{{GENERATED}}", generated)
+    page = page.replace("{{STYLE}}", STYLE.read_text(encoding="utf-8"))
+    page = page.replace("{{APPBAR}}", app_bar)
     return page.replace("{{BODY}}", body.strip())
 
 
 def preview_page(page):
     """Phone-width copy with every <details> open, for screenshots (browsers often refuse windows < 500 px)."""
     page = re.sub(r"<details\b(?![^>]*\bopen\b)", "<details open", page)
-    return page.replace("</style>", "  html, body { width: 390px; overflow-x: hidden; }\n</style>", 1)
+    preview_style = (
+        "  html, body { width: 390px; overflow-x: hidden; }\n"
+        "  .sheet-tabs { display: none !important; }\n"
+        "  .sheet-panel[hidden] { display: block !important; }\n"
+    )
+    return page.replace("</style>", preview_style + "</style>", 1)
 
 
 def main(argv=None):
@@ -381,6 +392,8 @@ def main(argv=None):
                         help="Comma-separated personal details from the photo (name, class, school) that must not appear")
     parser.add_argument("--preview", action="store_true",
                         help="Also write <name>.preview.html: 390 px wide with every solution open, for a screenshot")
+    parser.add_argument("--record-student", help="Save the built sheet to the local SQLite mistake book under this student alias")
+    parser.add_argument("--db", help="SQLite mistake-book path (default: SG_MISTAKE_DB or ~/.sg-math-mistake-review/mistakes.db)")
     args = parser.parse_args(argv)
 
     try:
@@ -424,6 +437,20 @@ def main(argv=None):
         print("Error writing page: %s" % exc, file=sys.stderr)
         return 2
     print("Built: %s" % out_path)
+    if args.record_student:
+        try:
+            from mistake_store import save_worksheet
+            mistake_id = save_worksheet(
+                title=args.title,
+                body_html=body,
+                student=args.record_student,
+                db_path=args.db,
+                validate=False,
+            )
+        except Exception as exc:  # keep the sheet usable even if the local book is unavailable
+            print("Warning: sheet built, but saving to the mistake book failed: %s" % exc, file=sys.stderr)
+        else:
+            print("Recorded in mistake book: #%s (%s)" % (mistake_id, args.record_student))
     if args.preview:
         print("Preview (390 px, solutions open): %s" % preview_path)
     return 0

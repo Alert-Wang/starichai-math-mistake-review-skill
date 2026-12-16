@@ -1,0 +1,76 @@
+<header class="sheet-meta">
+  <p class="tag">Sec 4 · G3 A-Math</p>
+  <p class="tag">Calculus · Differentiation</p>
+  <p class="tag">2 marks</p>
+</header>
+
+<section id="question">
+  <h2>1. The question</h2>
+  <div class="question-box">
+    <p>Differentiate \(y = (2x+1)^3\) with respect to \(x\). <span class="marks">[2]</span></p>
+  </div>
+</section>
+
+<section id="topic">
+  <h2>2. Topic</h2>
+  <p>Calculus → Differentiation → chain rule.</p>
+  <p>Skill tested: differentiating a composite power and multiplying by the derivative of the inside.</p>
+</section>
+
+<section id="diagnosis">
+  <h2>3. What went wrong</h2>
+  <div class="oops">
+    <p>You wrote \(\frac{dy}{dx} = 3(2x+1)^2\).</p>
+    <p>You applied the power rule to the outside, but the inside is \(2x+1\), not just \(x\). Its derivative is 2, so you must multiply by 2: \(3(2x+1)^2 \times 2 = 6(2x+1)^2\). Expanding confirms it: \(y = 8x^3 + 12x^2 + 6x + 1\), so \(\frac{dy}{dx} = 24x^2 + 24x + 6 = 6(2x+1)^2\).</p>
+  </div>
+  <p>Your line \(3(2x+1)^2\) correctly brings the power 3 down and reduces the power to 2. The missing step is the derivative of the inside function.</p>
+</section>
+
+<section id="insight">
+  <h2>4. Key insight</h2>
+  <p class="insight">For a composite power \((g(x))^n\), use \(\frac{d}{dx}(g(x))^n = n(g(x))^{n-1}g'(x)\). The derivative of the inside must multiply the outer derivative.</p>
+</section>
+
+<section id="solution">
+  <h2>5. Worked solution</h2>
+  <ol class="working">
+    <li>Let \(u = 2x+1\), so \(\frac{du}{dx} = 2\).</li>
+    <li>\(y = u^3\)</li>
+    <li>\(\frac{dy}{dx} = 3u^2 \times \frac{du}{dx}\) <span class="reason">(chain rule)</span></li>
+    <li>\(\frac{dy}{dx} = 3(2x+1)^2 \times 2\)</li>
+    <li>\(\frac{dy}{dx} = 6(2x+1)^2\)</li>
+  </ol>
+  <p class="answer">\(\frac{dy}{dx} = 6(2x+1)^2\)</p>
+</section>
+
+<section id="practice">
+  <h2>6. Try these</h2>
+
+  <article class="practice-q">
+    <h3>Practice 1</h3>
+    <p>Differentiate \(y = (3x+2)^4\) with respect to \(x\). <span class="marks">[2]</span></p>
+    <details>
+      <summary>Show solution</summary>
+      <ol class="working">
+        <li>Let \(u = 3x+2\), so \(\frac{du}{dx} = 3\).</li>
+        <li>\(\frac{dy}{dx} = 4(3x+2)^3 \times 3\)</li>
+        <li>\(\frac{dy}{dx} = 12(3x+2)^3\)</li>
+      </ol>
+      <p class="answer">\(\frac{dy}{dx} = 12(3x+2)^3\)</p>
+    </details>
+  </article>
+
+  <article class="practice-q">
+    <h3>Practice 2</h3>
+    <p>Differentiate \(y = (x^2+1)^5\) with respect to \(x\). <span class="marks">[2]</span></p>
+    <details>
+      <summary>Show solution</summary>
+      <ol class="working">
+        <li>Let \(u = x^2+1\), so \(\frac{du}{dx} = 2x\).</li>
+        <li>\(\frac{dy}{dx} = 5(x^2+1)^4 \times 2x\)</li>
+        <li>\(\frac{dy}{dx} = 10x(x^2+1)^4\)</li>
+      </ol>
+      <p class="answer">\(\frac{dy}{dx} = 10x(x^2+1)^4\)</p>
+    </details>
+  </article>
+</section>
