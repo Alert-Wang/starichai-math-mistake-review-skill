@@ -14,7 +14,9 @@ import argparse
 import datetime as _dt
 import html
 import json
+import os
 import re
+import socket
 import sys
 import threading
 import traceback
@@ -30,11 +32,15 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import build_worksheet  # noqa: E402
+import capture_auth  # noqa: E402
 import mistake_store as store  # noqa: E402
 import paper_generator  # noqa: E402
+import upload_processor  # noqa: E402
+import vision_generator  # noqa: E402
 
 TIME_CHART_DAYS = 14
 TIME_CHART_BAR_HEIGHT = 96
+DEFAULT_CAPTURE_PORT = 8766
 
 
 def _esc(value):
@@ -61,6 +67,24 @@ def _local_date(value):
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=_dt.timezone.utc)
     return parsed.astimezone().date()
+
+
+def _lan_ip():
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.connect(("8.8.8.8", 80))
+        address = sock.getsockname()[0]
+        sock.close()
+        return address
+    except OSError:
+        return None
+
+
+def _capture_port():
+    try:
+        return int(os.environ.get("SG_MISTAKE_CAPTURE_PORT", DEFAULT_CAPTURE_PORT))
+    except ValueError:
+        return DEFAULT_CAPTURE_PORT
 
 
 def _student_query(student):
@@ -520,6 +544,108 @@ def _render_student_options(students, selected):
     return "".join(options)
 
 
+UPLOAD_STATUS_LABELS = {
+    "pending": "待处理",
+    "processing": "生成中",
+    "done": "已生成",
+    "failed": "生成失败",
+}
+
+
+def _render_upload_rows(uploads, vision_ready):
+    if not uploads:
+        return (
+            '<div class="upload-empty">'
+            '<span class="upload-empty-icon" aria-hidden="true">'
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linecap="round" stroke-linejoin="round">'
+            '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>'
+            "</svg></span>"
+            "<p>还没有照片</p>"
+            "</div>"
+        )
+    rows = []
+    for item in uploads:
+        status = item.get("status") or "pending"
+        status_label = UPLOAD_STATUS_LABELS.get(status, status)
+        student = item.get("student_name") or "未分配"
+        created = _local_time(item.get("created_at"))
+        note = ""
+        if status == "failed" and item.get("error_text"):
+            error = str(item["error_text"])
+            if len(error) > 260:
+                error = error[:259] + "…"
+            note = '<p class="upload-error">%s</p>' % _esc(error)
+        elif status == "done":
+            note = '<p class="upload-draft-note">AI 草稿，请先检查。</p>'
+        elif status == "pending" and not vision_ready:
+            note = '<p class="upload-note">配置视觉模型后生成</p>'
+        action = ""
+        if status == "done" and item.get("mistake_id"):
+            action = '<a class="btn btn-ghost upload-action" href="/mistake/%d">检查复习单 →</a>' % int(item["mistake_id"])
+        elif status == "processing":
+            action = '<span class="upload-wait">生成中…</span>'
+        elif status in ("pending", "failed"):
+            disabled = "" if vision_ready else ' disabled title="请先配置视觉模型"'
+            label = "重试生成" if status == "failed" else "生成复习单"
+            action = (
+                '<button type="button" class="btn btn-good upload-generate upload-action" '
+                'data-upload-id="%d"%s>%s</button>'
+                % (int(item["id"]), disabled, label)
+            )
+        elif item.get("mistake_id"):
+            action = '<a class="btn btn-ghost upload-action" href="/mistake/%d">查看 →</a>' % int(item["mistake_id"])
+        rows.append(
+            """
+            <article class="upload-card" data-status="%s" data-upload-id="%d">
+              <a class="upload-thumb-link" href="/upload-image/%d" target="_blank" rel="noopener">
+                <img class="upload-thumb" src="/upload-image/%d" alt="上传的错题照片" loading="lazy">
+                <span class="status-pill upload-badge upload-status-%s">%s</span>
+              </a>
+              <div class="upload-card-body">
+                <div class="upload-card-head">
+                  <strong class="upload-student">%s</strong>
+                  <span class="upload-meta">%s</span>
+                </div>
+                %s
+                <div class="upload-actions">%s</div>
+              </div>
+            </article>
+            """
+            % (
+                _esc(status),
+                int(item["id"]),
+                int(item["id"]),
+                int(item["id"]),
+                _esc(status),
+                _esc(status_label),
+                _esc(student),
+                _esc(created),
+                note,
+                action,
+            )
+        )
+    return "\n".join(rows)
+
+
+def _render_vision_status_html(config):
+    if config.get("configured"):
+        local_note = (
+            " (local endpoint)"
+            if config.get("local_endpoint") and not config.get("api_key_set")
+            else ""
+        )
+        return (
+            '<span class="model-badge ok">已配置</span> '
+            '<span class="model-summary">%s @ %s%s</span>'
+            % (_esc(config.get("model")), _esc(config.get("base_url")), _esc(local_note))
+        )
+    return (
+        '<span class="model-badge off">未配置</span> '
+        '<span class="model-summary">照片会留在队列里等家长生成。</span>'
+    )
+
+
 def render_dashboard(db_path=None, student=None):
     students = store.list_students(db_path=db_path)
     if student and student not in {item["name"] for item in students}:
@@ -527,7 +653,10 @@ def render_dashboard(db_path=None, student=None):
     summary = store.get_summary(student=student, db_path=db_path)
     mistakes = store.list_mistakes(student=student, db_path=db_path)
     papers = store.list_papers(student=student, db_path=db_path)
+    uploads = store.list_uploads(student=student, db_path=db_path)
     config = paper_generator.load_config()
+    vision_config = vision_generator.load_config()
+    vision_ready = bool(vision_config.get("configured"))
     total = int(summary["totals"].get("total", 0))
     generate_hint = ""
     if not student:
@@ -554,6 +683,33 @@ def render_dashboard(db_path=None, student=None):
         key_placeholder = "API key 已保存；留空保持不变"
     else:
         key_placeholder = "输入 API key"
+    vision_flags = []
+    if vision_config.get("env_api_key"):
+        vision_flags.append("API key")
+    if vision_config.get("env_base_url"):
+        vision_flags.append("Base URL")
+    if vision_config.get("env_model"):
+        vision_flags.append("模型")
+    vision_env_note = (
+        '<p class="env-note">%s 来自环境变量，优先于此处保存的值。</p>'
+        % _esc("、".join(vision_flags))
+    ) if vision_flags else ""
+    if vision_config.get("env_api_key"):
+        vision_key_placeholder = "API key 已由环境变量提供"
+    elif vision_config.get("api_key_set"):
+        vision_key_placeholder = "API key 已保存；留空保持不变"
+    else:
+        vision_key_placeholder = "输入 API key"
+    try:
+        capture_code = capture_auth.ensure_config().get("pairing_code") or ""
+    except OSError:
+        capture_code = ""
+    capture_port = _capture_port()
+    lan_ip = _lan_ip()
+    capture_lan_url = (
+        "http://%s:%d/" % (lan_ip, capture_port)
+        if lan_ip else "http://<这台电脑的局域网 IP>:%d/" % capture_port
+    )
     query = _student_query(student)
     template = (ASSETS / "dashboard.html").read_text(encoding="utf-8")
     css = (ASSETS / "memphis.css").read_text(encoding="utf-8") + "\n" + (
@@ -572,6 +728,19 @@ def render_dashboard(db_path=None, student=None):
         "MISTAKE_CARDS": _render_mistake_cards(mistakes),
         "SKILL_ROWS": _render_topic_rows(summary["skills"], "skill"),
         "TOPIC_ROWS": _render_topic_rows(summary["topics"], "topic"),
+        "UPLOAD_COUNT": str(len(uploads)),
+        "UPLOAD_ROWS": _render_upload_rows(uploads, vision_ready),
+        "CAPTURE_PORT": str(capture_port),
+        "CAPTURE_LAN_URL": _esc(capture_lan_url),
+        "CAPTURE_CODE": _esc(capture_code),
+        "CAPTURE_SERVER_PATH": _esc(str(SKILL_DIR / "scripts" / "capture_server.py")),
+        "VISION_STATUS_HTML": _render_vision_status_html(vision_config),
+        "VISION_BASE_URL": _esc(vision_config.get("base_url")),
+        "VISION_MODEL": _esc(vision_config.get("model")),
+        "VISION_KEY_PLACEHOLDER": _esc(vision_key_placeholder),
+        "VISION_CONFIG_PATH": _esc(vision_config.get("config_path")),
+        "VISION_ENV_NOTE": vision_env_note,
+        "VISION_SETTINGS_OPEN": "",
         "DB_PATH": _esc(str(store._db_path(db_path))),
         "PAPER_COUNT": str(len(papers)),
         "PAPER_ROWS": _render_paper_rows(papers),
@@ -868,6 +1037,26 @@ def make_handler(db_path=None):
                     return
                 self._send_html(render_paper(paper))
                 return
+            match = re.match(r"^/upload-image/(\d+)/?$", path)
+            if match:
+                upload = store.get_upload(int(match.group(1)), db_path=db)
+                if not upload:
+                    self._not_found()
+                    return
+                image_path = store.upload_file_path(upload).resolve()
+                try:
+                    image_path.relative_to(store.uploads_dir().resolve())
+                except ValueError:
+                    self._not_found()
+                    return
+                if not image_path.is_file():
+                    self._not_found()
+                    return
+                self._send_bytes(
+                    200, image_path.read_bytes(),
+                    upload.get("mime") or "application/octet-stream",
+                )
+                return
             if path in ("/export.json", "/export"):
                 student = _student_from_query(query, students)
                 if query and student is None:
@@ -919,6 +1108,16 @@ def make_handler(db_path=None):
                 return
             if parsed.path == "/settings/llm":
                 self._handle_llm_settings()
+                return
+            if parsed.path == "/settings/vision":
+                self._handle_vision_settings()
+                return
+            if parsed.path == "/settings/capture/reset":
+                self._handle_capture_reset()
+                return
+            match = re.match(r"^/api/uploads/(\d+)/generate$", parsed.path)
+            if match:
+                self._handle_generate_upload(int(match.group(1)))
                 return
             self._not_found()
 
@@ -993,6 +1192,82 @@ def make_handler(db_path=None):
             self.send_header("Location", target)
             self.send_header("Content-Length", "0")
             self.end_headers()
+
+        def _redirect_settings(self, student, anchor):
+            target = "/" + _student_query(student) + "#" + anchor
+            self.send_response(303)
+            self.send_header("Location", target)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def _handle_vision_settings(self):
+            raw = self._read_body(32768)
+            if raw is None:
+                self._send_text("Invalid form submission", status=400)
+                return
+            form = urllib.parse.parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True)
+
+            def field(name):
+                return form.get(name, [""])[0]
+
+            try:
+                api_key = field("api_key")
+                vision_generator.save_config(
+                    base_url=field("base_url").strip(),
+                    model=field("model").strip(),
+                    api_key=api_key if api_key.strip() else None,
+                    clear_key=bool(field("clear_key")),
+                )
+            except ValueError as exc:
+                self._send_text("视觉模型设置错误：" + str(exc), status=400)
+                return
+            self._redirect_settings(field("student").strip(), "uploads")
+
+        def _handle_capture_reset(self):
+            raw = self._read_body(4096)
+            if raw is None:
+                self._send_text("Invalid form submission", status=400)
+                return
+            form = urllib.parse.parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True)
+            capture_auth.reset_config()
+            self._redirect_settings((form.get("student") or [""])[0].strip(), "uploads")
+
+        def _handle_generate_upload(self, upload_id):
+            length_header = self.headers.get("Content-Length")
+            if length_header:
+                try:
+                    length = int(length_header)
+                except ValueError:
+                    length = 0
+                if length > 4096:
+                    self._send_json({"ok": False, "error": "invalid request size"}, status=400)
+                    return
+                if length > 0:
+                    self.rfile.read(length)
+            try:
+                upload = upload_processor.process_upload(upload_id, db_path=db)
+            except vision_generator.VisionError as exc:
+                message = str(exc)
+                status = 400 if ("未配置" in message or "not configured" in message) else 502
+                self._send_json({"ok": False, "error": message}, status=status)
+                return
+            except ValueError as exc:
+                message = str(exc)
+                status = 404 if "not found" in message else 409
+                self._send_json({"ok": False, "error": message}, status=status)
+                return
+            except Exception as exc:
+                self._send_json(
+                    {"ok": False, "error": str(exc)[:400] or "生成失败，请稍后重试。"},
+                    status=502,
+                )
+                return
+            self._send_json({
+                "ok": True,
+                "upload_id": upload_id,
+                "mistake_id": upload.get("mistake_id") if upload else None,
+                "status": upload.get("status") if upload else None,
+            })
 
         def _handle_generate_paper(self):
             raw = self._read_body(16384)

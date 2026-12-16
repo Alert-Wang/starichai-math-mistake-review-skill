@@ -186,12 +186,12 @@ def _error_message(exc):
     return raw[:400] or exc.reason or "request failed"
 
 
-def _post_chat(config, messages, timeout, json_mode):
+def _post_chat(config, messages, timeout, json_mode, max_tokens=6000):
     payload = {
         "model": config["model"],
         "messages": messages,
         "temperature": 0.4,
-        "max_tokens": 6000,
+        "max_tokens": int(max_tokens),
         "stream": False,
     }
     if json_mode:

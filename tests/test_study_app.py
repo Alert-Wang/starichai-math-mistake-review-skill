@@ -23,7 +23,7 @@ for path in (SCRIPTS, TESTS):
 import mistake_store as store
 import paper_generator
 import study_app
-from fake_llm import FakeLLM, isolated_llm_env, sample_paper
+from fake_llm import FakeLLM, isolated_extra_env, isolated_llm_env, sample_paper
 
 
 def example_body():
@@ -37,11 +37,18 @@ class DashboardRenderTest(unittest.TestCase):
         self.db = Path(self._tmp.name) / "mistakes.db"
         self._llm_env = isolated_llm_env(Path(self._tmp.name) / "llm.json")
         self._llm_env.__enter__()
+        self._extra_env = isolated_extra_env(
+            capture_config=Path(self._tmp.name) / "capture.json",
+            vision_config=Path(self._tmp.name) / "vision.json",
+            upload_dir=Path(self._tmp.name) / "uploads",
+        )
+        self._extra_env.__enter__()
         self.mistake_id = store.save_worksheet(
             "Fraction of a remainder", example_body(), student="Child A", db_path=self.db
         )
 
     def tearDown(self):
+        self._extra_env.__exit__(None, None, None)
         self._llm_env.__exit__(None, None, None)
         self._tmp.cleanup()
 
@@ -51,6 +58,8 @@ class DashboardRenderTest(unittest.TestCase):
         self.assertIn("Fraction of a remainder", page)
         self.assertIn('id="panel-mistakes"', page)
         self.assertIn('id="panel-topics"', page)
+        self.assertIn('id="panel-uploads"', page)
+        self.assertIn('id="tab-uploads"', page)
         self.assertIn('id="panel-papers"', page)
         self.assertIn('id="tab-papers"', page)
         self.assertNotIn('id="panel-llm"', page)
@@ -58,6 +67,8 @@ class DashboardRenderTest(unittest.TestCase):
         self.assertIn('class="time-chart"', page)
         self.assertIn("错题时间分布", page)
         self.assertIn("chart-bar", page)
+        self.assertIn('id="capture-pairing-code"', page)
+        self.assertIn("视觉模型设置", page)
         self.assertIn("/mistake/%d" % self.mistake_id, page)
         self.assertIn("memphis", page.lower())
         self.assertIn("selected>Child A", page)
@@ -175,6 +186,12 @@ class ServerTest(unittest.TestCase):
         self.db = Path(self._tmp.name) / "mistakes.db"
         self._llm_env = isolated_llm_env(Path(self._tmp.name) / "llm.json")
         self._llm_env.__enter__()
+        self._extra_env = isolated_extra_env(
+            capture_config=Path(self._tmp.name) / "capture.json",
+            vision_config=Path(self._tmp.name) / "vision.json",
+            upload_dir=Path(self._tmp.name) / "uploads",
+        )
+        self._extra_env.__enter__()
         self.mistake_id = store.save_worksheet(
             "Fraction of a remainder", example_body(), student="Child A", db_path=self.db
         )
@@ -188,6 +205,7 @@ class ServerTest(unittest.TestCase):
         self.server.shutdown()
         self.server.server_close()
         self.thread.join(timeout=3)
+        self._extra_env.__exit__(None, None, None)
         self._llm_env.__exit__(None, None, None)
         self._tmp.cleanup()
 

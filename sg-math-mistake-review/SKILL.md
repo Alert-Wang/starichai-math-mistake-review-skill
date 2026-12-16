@@ -191,8 +191,14 @@ anonymous.
 
 - `python3 <this skill's folder>/scripts/study_app.py --open` — local dashboard with a compact
   three-column mistake grid, a 14-day mistake time chart, topic/skill summaries, downloadable
-  JSON/Markdown briefs and a "考卷" tab. It listens on `127.0.0.1:8765` by default. It does not
-  call a model until the operator clicks the generate button.
+  JSON/Markdown briefs, a "手机上传" queue and a "考卷" tab. It listens on `127.0.0.1:8765` by
+  default. The dashboard itself does not call a model until the operator clicks a button.
+- `python3 <this skill's folder>/scripts/capture_server.py --host 0.0.0.0 --port 8766` — a separate
+  phone-facing capture service. A phone browser pairs with the local pairing code, then uploads a
+  photo (native camera or library); the file is stored under `~/.sg-math-mistake-review/uploads/`
+  and a row is added to the `uploads` table. The pairing code itself is displayed in the dashboard's
+  "手机上传" tab. Only this capture service should be exposed through a Cloudflare Tunnel; never
+  expose `study_app.py`'s port 8765 to the public internet.
 - `python3 <this skill's folder>/scripts/mistake_store.py list --student "<alias>"` — list saved mistakes.
 - `python3 <this skill's folder>/scripts/mistake_store.py brief --student "<alias>" --out brief.md` —
   Markdown brief with totals, weak topics/skills, every mistake and a suggested LLM prompt.
@@ -201,6 +207,19 @@ anonymous.
 - `python3 <this skill's folder>/scripts/mistake_store.py review --id N --result needs_practice` — save a
   review result from the terminal; the "Got it" / "Needs practice" buttons on a sheet served by the
   local app save the same kind of result.
+
+Phone uploads can be turned into review-sheet drafts with a vision model. Configure an
+OpenAI-compatible model that accepts images in the dashboard's "手机上传" tab, or with:
+
+- `SG_MISTAKE_VISION_BASE_URL`
+- `SG_MISTAKE_VISION_MODEL`
+- `SG_MISTAKE_VISION_API_KEY`
+
+Do not use a text-only model such as `deepseek-chat` as the vision model. When configured, the
+capture server generates a draft after upload; if not configured, the upload stays pending and the
+operator can click generate/retry in the "手机上传" tab after configuring it. Drafts always carry a
+⚠ check box for an adult because automatic reading and solving can be wrong. The upload/vision path
+is optional; the normal agent-generated review sheet workflow is unchanged.
 
 The "考卷" tab can generate a targeted practice paper for the selected student with one click. It
 sends a sanitised brief (no student alias and no local database path) to an OpenAI-compatible chat
@@ -235,7 +254,12 @@ is not the right tool for a multi-question paper.
 - `scripts/build_worksheet.py` — checks the body, builds the interactive HTML page and optionally records it in SQLite.
 - `scripts/mistake_store.py` — SQLite schema, parsing, summaries, briefs and JSON export.
 - `scripts/study_app.py` — local dashboard/server with review buttons, mistake time chart and briefs.
+- `scripts/capture_server.py` — separate phone capture server (pairing page, camera upload, SQLite queue).
+- `scripts/capture_auth.py` — pairing code, signed device cookie and rotation.
+- `scripts/vision_generator.py` — OpenAI-compatible vision model → review-sheet draft with builder checks.
+- `scripts/upload_processor.py` — claims an upload, calls the vision model, saves the draft sheet and links the upload.
 - `scripts/paper_generator.py` — OpenAI-compatible model config, targeted-paper prompt, API call and validation.
 - `assets/template.html`, `assets/memphis.css` — page shell, tab/keyboard/print behaviour and Memphis theme.
 - `assets/dashboard.html`, `assets/app.css` — local dashboard markup, filtering, time chart and its styles.
+- `assets/capture.html`, `assets/capture_pair.html` — phone-facing upload and pairing pages.
 - `assets/paper.html`, `assets/paper.css` — paper-styled targeted exam sheet, handwritten ink answer key and print actions.

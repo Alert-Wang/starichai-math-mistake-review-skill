@@ -102,6 +102,23 @@ CREATE TABLE IF NOT EXISTS papers (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_papers_student ON papers(student_id);
+CREATE TABLE IF NOT EXISTS uploads (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    image_path TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    file_size INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'processing', 'done', 'failed')),
+    error_text TEXT,
+    mistake_id INTEGER REFERENCES mistakes(id) ON DELETE SET NULL,
+    model TEXT,
+    created_at TEXT NOT NULL,
+    processed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_uploads_student ON uploads(student_id);
+CREATE INDEX IF NOT EXISTS idx_uploads_status ON uploads(status);
 """
 
 
@@ -673,6 +690,124 @@ def get_paper(paper_id, db_path=None):
         data["instructions"] = payload.get("instructions") or ""
         data["questions"] = payload.get("questions") or []
         return data
+
+
+UPLOAD_DIR_ENV = "SG_MISTAKE_UPLOAD_DIR"
+
+
+def uploads_dir():
+    configured = os.environ.get(UPLOAD_DIR_ENV)
+    if configured:
+        return Path(configured).expanduser().resolve()
+    return (Path.home() / ".sg-math-mistake-review" / "uploads").resolve()
+
+
+def upload_file_path(upload):
+    path = Path(str(upload.get("image_path") or ""))
+    return path if path.is_absolute() else uploads_dir() / path
+
+
+def _ensure_student(conn, student):
+    student = (student or "").strip() or "default"
+    conn.execute(
+        "INSERT OR IGNORE INTO students(name, created_at) VALUES (?, ?)",
+        (student, utc_now()),
+    )
+    row = conn.execute("SELECT id FROM students WHERE name = ?", (student,)).fetchone()
+    return student, row["id"]
+
+
+def save_upload(student, image_path, mime, file_size, sha256, db_path=None, status="pending"):
+    """Record a pending phone upload. image_path may be relative to uploads_dir()."""
+    if status not in ("pending", "processing", "done", "failed"):
+        raise ValueError("invalid upload status")
+    image_path = str(image_path or "").strip()
+    if not image_path:
+        raise ValueError("image_path is empty")
+    with _open(db_path) as conn:
+        student, student_id = _ensure_student(conn, student)
+        cursor = conn.execute(
+            """
+            INSERT INTO uploads(
+                student_id, image_path, mime, file_size, sha256, status, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (student_id, image_path, mime, int(file_size), sha256, status, utc_now()),
+        )
+        return cursor.lastrowid
+
+
+def _upload_select():
+    return (
+        "SELECT u.*, s.name AS student_name, m.title AS mistake_title "
+        "FROM uploads u JOIN students s ON s.id = u.student_id "
+        "LEFT JOIN mistakes m ON m.id = u.mistake_id"
+    )
+
+
+def list_uploads(student=None, status=None, limit=100, db_path=None):
+    sql = _upload_select()
+    clauses = []
+    params = []
+    if student:
+        clauses.append("s.name = ?")
+        params.append(student)
+    if status:
+        clauses.append("u.status = ?")
+        params.append(status)
+    if clauses:
+        sql += " WHERE " + " AND ".join(clauses)
+    sql += " ORDER BY u.id DESC LIMIT ?"
+    params.append(max(1, min(int(limit), 500)))
+    with _open(db_path) as conn:
+        return [dict(row) for row in conn.execute(sql, params).fetchall()]
+
+
+def get_upload(upload_id, db_path=None):
+    with _open(db_path) as conn:
+        row = conn.execute(
+            _upload_select() + " WHERE u.id = ?", (int(upload_id),)
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def claim_upload(upload_id, db_path=None):
+    """Atomically move a pending/failed upload to processing."""
+    with _open(db_path) as conn:
+        cursor = conn.execute(
+            """
+            UPDATE uploads
+            SET status = 'processing', error_text = NULL, processed_at = NULL
+            WHERE id = ? AND status IN ('pending', 'failed')
+            """,
+            (int(upload_id),),
+        )
+        return cursor.rowcount == 1
+
+
+def complete_upload(upload_id, mistake_id, model="", db_path=None):
+    with _open(db_path) as conn:
+        conn.execute(
+            """
+            UPDATE uploads
+            SET status = 'done', mistake_id = ?, model = ?, error_text = NULL,
+                processed_at = ?
+            WHERE id = ?
+            """,
+            (int(mistake_id), model or "", utc_now(), int(upload_id)),
+        )
+
+
+def fail_upload(upload_id, error, model="", db_path=None):
+    with _open(db_path) as conn:
+        conn.execute(
+            """
+            UPDATE uploads
+            SET status = 'failed', error_text = ?, model = ?, processed_at = ?
+            WHERE id = ?
+            """,
+            (str(error or "")[:2000], model or "", utc_now(), int(upload_id)),
+        )
 
 
 def _read_body(path):

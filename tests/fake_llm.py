@@ -16,6 +16,19 @@ LLM_ENV_KEYS = (
     "SG_MISTAKE_LLM_TIMEOUT",
 )
 
+EXTRA_ENV_KEYS = (
+    "SG_MISTAKE_DB",
+    "SG_MISTAKE_CAPTURE_CONFIG",
+    "SG_MISTAKE_CAPTURE_PORT",
+    "SG_MISTAKE_UPLOAD_DIR",
+    "SG_MISTAKE_VISION_CONFIG",
+    "SG_MISTAKE_VISION_BASE_URL",
+    "SG_MISTAKE_VISION_MODEL",
+    "SG_MISTAKE_VISION_API_KEY",
+    "SG_MISTAKE_VISION_TIMEOUT",
+    "SG_MISTAKE_VISION_SLIM_REFS",
+)
+
 
 @contextlib.contextmanager
 def isolated_llm_env(config_path, **values):
@@ -23,6 +36,29 @@ def isolated_llm_env(config_path, **values):
     for key in LLM_ENV_KEYS:
         os.environ.pop(key, None)
     os.environ["SG_MISTAKE_LLM_CONFIG"] = str(config_path)
+    for key, value in values.items():
+        os.environ[key] = str(value)
+    try:
+        yield
+    finally:
+        for key, value in old.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+@contextlib.contextmanager
+def isolated_extra_env(capture_config=None, vision_config=None, upload_dir=None, **values):
+    old = {key: os.environ.get(key) for key in EXTRA_ENV_KEYS}
+    for key in EXTRA_ENV_KEYS:
+        os.environ.pop(key, None)
+    if capture_config:
+        os.environ["SG_MISTAKE_CAPTURE_CONFIG"] = str(capture_config)
+    if vision_config:
+        os.environ["SG_MISTAKE_VISION_CONFIG"] = str(vision_config)
+    if upload_dir:
+        os.environ["SG_MISTAKE_UPLOAD_DIR"] = str(upload_dir)
     for key, value in values.items():
         os.environ[key] = str(value)
     try:

@@ -49,17 +49,42 @@
     <button id="tab-mistakes" class="sheet-tab" type="button" role="tab" aria-selected="true"
             aria-controls="panel-mistakes" tabindex="0" data-panel="mistakes"
             style="--tab-bg: var(--yellow-soft); --tab-on: var(--yellow);">
-      错题 <span class="tab-count">{{TOTAL_COUNT}}</span>
+      <span class="tab-box">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M8 4v16"/><path d="M12 9h4"/><path d="M12 13h4"/>
+        </svg>
+        错题 <span class="tab-count">{{TOTAL_COUNT}}</span>
+      </span>
     </button>
     <button id="tab-topics" class="sheet-tab" type="button" role="tab" aria-selected="false"
             aria-controls="panel-topics" tabindex="-1" data-panel="topics"
             style="--tab-bg: var(--teal-soft); --tab-on: var(--teal);">
-      考点
+      <span class="tab-box">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+        </svg>
+        考点
+      </span>
+    </button>
+    <button id="tab-uploads" class="sheet-tab" type="button" role="tab" aria-selected="false"
+            aria-controls="panel-uploads" tabindex="-1" data-panel="uploads"
+            style="--tab-bg: var(--purple-soft); --tab-on: var(--purple);">
+      <span class="tab-box">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>
+        </svg>
+        手机上传 <span class="tab-count">{{UPLOAD_COUNT}}</span>
+      </span>
     </button>
     <button id="tab-papers" class="sheet-tab" type="button" role="tab" aria-selected="false"
             aria-controls="panel-papers" tabindex="-1" data-panel="papers"
             style="--tab-bg: var(--coral-soft); --tab-on: var(--coral);">
-      考卷 <span class="tab-count">{{PAPER_COUNT}}</span>
+      <span class="tab-box">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h4"/><path d="M10 13h6M10 17h6"/>
+        </svg>
+        考卷 <span class="tab-count">{{PAPER_COUNT}}</span>
+      </span>
     </button>
   </nav>
 
@@ -102,6 +127,100 @@
         <div class="topic-list">{{TOPIC_ROWS}}</div>
       </div>
     </div>
+  </section>
+
+  <section id="panel-uploads" class="dashboard-panel" role="tabpanel" aria-labelledby="tab-uploads">
+    <div class="upload-hero">
+      <div class="upload-phone" aria-hidden="true">
+        <svg viewBox="0 0 170 210" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <rect x="30" y="6" width="110" height="198" rx="24" fill="#fffdf7" stroke="#19213a" stroke-width="3"/>
+          <rect x="43" y="27" width="84" height="140" rx="13" fill="#19213a"/>
+          <rect x="53" y="41" width="64" height="82" rx="9" fill="#d3f7f2"/>
+          <path d="M62 96l14-14 9 9 7-7 13 13" fill="none" stroke="#19213a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="94" cy="64" r="8" fill="#ffd23f" stroke="#19213a" stroke-width="2.4"/>
+          <circle cx="110" cy="150" r="24" fill="#ffd23f" stroke="#19213a" stroke-width="3"/>
+          <circle cx="110" cy="150" r="14" fill="none" stroke="#19213a" stroke-width="2.5"/>
+          <rect x="55" y="150" width="34" height="7" rx="3.5" fill="#fffdf7" stroke="#19213a" stroke-width="1.7"/>
+          <rect x="73" y="186" width="34" height="6" rx="3" fill="#19213a"/>
+        </svg>
+      </div>
+      <div class="upload-hero-main">
+        <div class="upload-hero-head">
+          <h2 class="subhead">连接手机</h2>
+          <form method="post" action="/settings/capture/reset" class="capture-reset-form">
+            <input type="hidden" name="student" value="{{HIDDEN_STUDENT}}">
+            <button class="link-button" type="submit">重置配对码</button>
+          </form>
+        </div>
+        <div class="pair-code-card">
+          <span class="pair-code-label">配对码</span>
+          <code id="capture-pairing-code">{{CAPTURE_CODE}}</code>
+          <button id="copy-pairing-code" class="icon-button copy-button" type="button" aria-label="复制配对码" title="复制配对码">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2h2"/>
+            </svg>
+            <span class="copy-label">复制</span>
+          </button>
+        </div>
+        <p class="phone-url"><span class="phone-url-label">手机打开</span><code>{{CAPTURE_LAN_URL}}</code></p>
+        <div class="capture-folds">
+          <details class="capture-tunnel">
+            <summary>启动 capture 服务</summary>
+            <code class="env-command">python3 "{{CAPTURE_SERVER_PATH}}" --host 0.0.0.0 --port {{CAPTURE_PORT}}</code>
+          </details>
+          <details class="capture-tunnel">
+            <summary>Cloudflare 外部访问</summary>
+            <code class="env-command">cloudflared tunnel --url http://127.0.0.1:{{CAPTURE_PORT}}</code>
+            <p>只暴露 capture 端口；长期使用建议命名隧道 + Cloudflare Access。</p>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="upload-queue">
+      <div class="upload-queue-head">
+        <div class="upload-queue-title">
+          <h2 class="subhead">待处理照片</h2>
+          <span class="upload-count">{{UPLOAD_COUNT}}</span>
+        </div>
+        <button id="refresh-uploads" class="icon-button" type="button" aria-label="刷新队列" title="刷新队列">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 10-2.4 5.7"/><path d="M20 4v7h-7"/>
+          </svg>
+        </button>
+      </div>
+      <p class="model-status-line">{{VISION_STATUS_HTML}}</p>
+      <div class="upload-list">{{UPLOAD_ROWS}}</div>
+      <p id="upload-message" class="generate-message" role="status" aria-live="polite"></p>
+    </div>
+
+    <details class="model-settings" {{VISION_SETTINGS_OPEN}}>
+      <summary>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>
+        </svg>
+        视觉模型设置
+      </summary>
+      <form method="post" action="/settings/vision" class="settings-form">
+        <input type="hidden" name="student" value="{{HIDDEN_STUDENT}}">
+        <p class="settings-intro">支持图片输入的 OpenAI-compatible 接口；DeepSeek chat 文本模型不能读照片。</p>
+        <label>Base URL
+          <input class="input" type="url" name="base_url" value="{{VISION_BASE_URL}}" required>
+        </label>
+        <label>视觉模型
+          <input class="input" type="text" name="model" value="{{VISION_MODEL}}" placeholder="例如 gpt-4o-mini / qwen-vl-max" required>
+        </label>
+        <label>API key
+          <input class="input" type="password" name="api_key" autocomplete="off" placeholder="{{VISION_KEY_PLACEHOLDER}}">
+        </label>
+        <label class="check-line">
+          <input type="checkbox" name="clear_key" value="1"> 清除已保存的 API key
+        </label>
+        <button class="btn btn-ghost" type="submit">保存视觉模型设置</button>
+        {{VISION_ENV_NOTE}}
+        <p class="settings-note">保存到 <code>{{VISION_CONFIG_PATH}}</code>；API key 不会显示在页面上。环境变量优先于此处保存的值。</p>
+      </form>
+    </details>
   </section>
 
   <section id="panel-papers" class="dashboard-panel" role="tabpanel" aria-labelledby="tab-papers">
@@ -151,8 +270,11 @@
 
   <footer class="app-footer">
     <p>数据库：<code>{{DB_PATH}}</code></p>
-    <p>数据默认只保存在这台电脑。只有你主动下载，或点击「一键生成考卷」时，内容才会发往你配置的模型 API。</p>
-    <p>启动本地应用：<code>python3 scripts/study_app.py</code>（或 <code>python3 scripts/study_app.py --open</code> 自动打开浏览器）</p>
+    <details class="footer-note">
+      <summary>本地数据与启动说明</summary>
+      <p>数据默认保存在这台电脑。只有你主动下载、上传照片并配置了视觉模型，或点击「一键生成考卷」时，内容才会发往你配置的模型 API。</p>
+      <p>启动本地应用：<code>python3 scripts/study_app.py</code>（或 <code>python3 scripts/study_app.py --open</code> 自动打开浏览器）</p>
+    </details>
   </footer>
 </main>
 <script>
@@ -285,11 +407,80 @@
     });
   }
 
+  function initUploadTools() {
+    var copyButton = document.getElementById("copy-pairing-code");
+    var codeElement = document.getElementById("capture-pairing-code");
+    if (copyButton && codeElement) {
+      copyButton.addEventListener("click", function () {
+        var text = codeElement.textContent.trim();
+        var label = copyButton.querySelector(".copy-label") || copyButton;
+        var original = label.textContent;
+        function done(ok) {
+          label.textContent = ok ? "已复制" : "手动复制";
+          window.setTimeout(function () { label.textContent = original; }, 1400);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        } else {
+          done(false);
+        }
+      });
+    }
+    var refresh = document.getElementById("refresh-uploads");
+    if (refresh) {
+      refresh.addEventListener("click", function () { window.location.reload(); });
+    }
+    var reset = document.querySelector(".capture-reset-form");
+    if (reset) {
+      reset.addEventListener("submit", function (event) {
+        if (!window.confirm("重置后，已经配对的手机需要重新输入新的配对码。继续吗？")) {
+          event.preventDefault();
+        }
+      });
+    }
+    var message = document.getElementById("upload-message");
+    Array.prototype.slice.call(document.querySelectorAll(".upload-generate")).forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (button.disabled) return;
+        var uploadId = button.dataset.uploadId;
+        var label = button.textContent;
+        button.disabled = true;
+        button.textContent = "正在生成复习单…";
+        if (message) {
+          message.className = "generate-message is-working";
+          message.textContent = "视觉模型正在看照片并生成复习单草稿，可能需要一两分钟。";
+        }
+        fetch("/api/uploads/" + uploadId + "/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}"
+        }).then(function (response) {
+          return response.json().then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+        }).then(function (result) {
+          if (!result.ok || !result.data.ok) {
+            throw new Error(result.data.error || "生成失败，请稍后重试。");
+          }
+          window.location.href = "/mistake/" + result.data.mistake_id;
+        }).catch(function (error) {
+          button.disabled = false;
+          button.textContent = label;
+          if (message) {
+            message.className = "generate-message is-error";
+            message.textContent = error.message || "生成失败，请稍后重试。";
+          }
+        });
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initDashboardTabs();
     initMistakeFilters();
     initStudentPicker();
     initPaperGeneration();
+    initUploadTools();
   });
 })();
 </script>
