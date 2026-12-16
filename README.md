@@ -23,7 +23,7 @@
 - **2 道同技能练习题**：答案折叠隐藏；每题都有 Singapore 风格的 model / working。
 - **互动复习单**：孟菲斯（Memphis）风格，题目、考点、错因、关键、解答、练习、家长笔记都是可点击 tab；支持键盘切换和打印。
 - **本地 SQLite 错题本**：保存题目、年级、主题、考点、错因、解答、练习和复习结果；默认在 `~/.sg-math-mistake-review/mistakes.db`。
-- **本地学习看板**：有「错题 / 考点 / 给大模型 / 考卷」四个 tab，可搜索、按状态筛选、查看考点统计、导出给模型的摘要。
+- **本地学习看板**：有「错题 / 考点 / 考卷」三个 tab；错题用紧凑的三列网格，顶部有最近 14 天的错题时间分布柱状图；可搜索、按状态筛选、查看考点统计。
 - **一键模型出卷**：从薄弱考点出发，调用 DeepSeek 或任意 OpenAI-compatible 接口生成针对性练习卷；结果存入 SQLite 并可单独打印。
 - **仿纸质考卷页**：Question Paper 是桌面上的印刷试卷；Answer Key 是蓝墨水手写体答案页，带横线纸和红色 ANSWER KEY 印章。
 
@@ -76,8 +76,9 @@ python3 sg-math-mistake-review/scripts/study_app.py --open
 
 - **错题**：搜索、状态筛选；在单题复习单里点 `Got it` / `Needs practice` 会写回 SQLite。
 - **考点**：按技能和主题汇总已掌握 / 待加强 / 未复习。
-- **给大模型**：复制 Markdown 摘要或下载 JSON / Markdown，用于离线分析、出针对性练习。
 - **考卷**：为选中的学生一键生成考卷，查看历史考卷，以及配置模型。
+
+看板顶部还可以下载 JSON / Markdown 摘要，用于离线分析或继续生成针对性练习。
 
 #### 一键生成考卷
 
@@ -103,7 +104,7 @@ python3 examples/sg-demo/seed.py --db examples/sg-demo/demo.db
 python3 sg-math-mistake-review/scripts/study_app.py --db examples/sg-demo/demo.db --open
 ```
 
-演示包含 4 个模拟学生、8 道模拟错题、复习状态，以及 1 份由本地 mock 模型生成的考卷。详见 [examples/sg-demo/README.md](examples/sg-demo/README.md)。生成的 `demo.db` 已被 git 忽略。
+演示包含 5 个模拟学生、13 道模拟错题、复习状态，以及 1 份由本地 mock 模型生成的考卷。详见 [examples/sg-demo/README.md](examples/sg-demo/README.md)。生成的 `demo.db` 已被 git 忽略。
 
 ### 隐私与限制
 
@@ -231,7 +232,7 @@ starich-ai-math-mistake-review-skill/
 │   ├── assets/                 # Memphis 主题、看板、纸质考卷、手写答案页和 README 截图
 │   └── references/             # 新加坡课纲、书写规范、术语、图示规范
 ├── examples/sg-demo/           # 可重建的模拟错题数据
-├── tests/                      # 72 项自动测试（含本地 mock 模型）
+├── tests/                      # 73 项自动测试（含本地 mock 模型）
 ├── tools/package-sg-skill.sh   # 打包新加坡版 zip
 └── docs/
     └── sg-localization.md      # 新加坡版调研与设计理由
@@ -240,7 +241,7 @@ starich-ai-math-mistake-review-skill/
 ## 开发与测试
 
 ```bash
-python3 -m unittest discover -s tests -v   # 72 项测试
+python3 -m unittest discover -s tests -v   # 73 项测试
 sh tools/package-sg-skill.sh               # 先跑测试，再打包到 dist/
 ```
 

@@ -3,12 +3,14 @@
 
     python3 examples/sg-demo/seed.py --db examples/sg-demo/demo.db
 
-All content is fictional. It creates four student profiles, eight mistakes,
-review states, and one mock-model generated targeted paper.
+All content is fictional. It creates five student profiles, thirteen mistakes
+spread over the last 14 days, review states, and one mock-model generated paper.
 """
 
 import argparse
+import datetime as _dt
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -23,21 +25,31 @@ import mistake_store as store  # noqa: E402
 
 ENTRIES = [
     ("Demo P6", "Fraction of a remainder: choosing the right whole",
-     "bodies/fraction-remainder.html", "needs_practice"),
+     "bodies/fraction-remainder.html", "needs_practice", 12),
     ("Demo P6", "Successive percentage: 20% off then 10% off",
-     "bodies/successive-percentage.html", "needs_practice"),
+     "bodies/successive-percentage.html", "needs_practice", 11),
     ("Demo P6", "Circle area: radius not diameter",
-     "bodies/circle-area.html", "got_it"),
+     "bodies/circle-area.html", "got_it", 12),
     ("Demo Sec 2", "Expanding (x + 4)²: don't lose the middle term",
-     "bodies/algebra-expansion.html", None),
+     "bodies/algebra-expansion.html", None, 9),
     ("Demo Sec 2", "Pythagoras' theorem: finding a shorter side",
-     "bodies/pythagoras.html", "needs_practice"),
+     "bodies/pythagoras.html", "needs_practice", 9),
     ("Demo Sec 3", "Cosine rule and triangle area",
-     "bodies/cosine-rule.html", None),
+     "bodies/cosine-rule.html", None, 7),
     ("Demo Sec 3", "Factorising x² - 5x - 6 = 0",
-     "bodies/quadratic-factorisation.html", "needs_practice"),
+     "bodies/quadratic-factorisation.html", "needs_practice", 5),
     ("Demo Sec 4 A-Math", "Chain rule: differentiating (2x + 1)³",
-     "bodies/chain-rule.html", "needs_practice"),
+     "bodies/chain-rule.html", "needs_practice", 4),
+    ("Demo P5", "Rate: pages printed in one minute",
+     "bodies/rate-pages.html", "needs_practice", 3),
+    ("Demo P5", "Area of a triangle: half base times height",
+     "bodies/triangle-area.html", "got_it", 2),
+    ("Demo P6", "Average: finding the missing number",
+     "bodies/average-missing-number.html", None, 2),
+    ("Demo Sec 2", "Linear equations: expanding a bracket first",
+     "bodies/linear-equation-bracket.html", None, 1),
+    ("Demo Sec 4 A-Math", "Logarithms: solving a logarithmic equation",
+     "bodies/logarithm-equation.html", "needs_practice", 0),
 ]
 
 PAPER_FOCUS = [
@@ -74,13 +86,29 @@ def main(argv=None):
         db.unlink()
 
     mistake_ids = {}
-    for index, (student, title, relative, result) in enumerate(ENTRIES, 1):
+    for index, (student, title, relative, result, days_ago) in enumerate(ENTRIES, 1):
         body = (base / relative).read_text(encoding="utf-8")
         mistake_id = store.save_worksheet(title, body, student=student, db_path=db)
-        mistake_ids[title] = mistake_id
+        mistake_ids[title] = (mistake_id, result, days_ago)
         if result:
             store.record_review(mistake_id, result, db_path=db)
         print("#%d  %-16s %s" % (index, student, title))
+
+    local_now = _dt.datetime.now().astimezone()
+    with sqlite3.connect(str(db)) as conn:
+        for mistake_id, result, days_ago in mistake_ids.values():
+            created_at = local_now - _dt.timedelta(days=days_ago)
+            conn.execute(
+                "UPDATE mistakes SET created_at = ? WHERE id = ?",
+                (created_at.astimezone(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), mistake_id),
+            )
+            if result:
+                reviewed_at = local_now - _dt.timedelta(days=max(days_ago - 1, 0))
+                conn.execute(
+                    "UPDATE reviews SET created_at = ? WHERE mistake_id = ?",
+                    (reviewed_at.astimezone(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), mistake_id),
+                )
+        conn.commit()
 
     paper = json.loads((base / "mock-paper.json").read_text(encoding="utf-8"))
     paper.update({
@@ -92,8 +120,8 @@ def main(argv=None):
         "model": "demo-mock-model",
     })
     p6_ids = [
-        mistake_ids[title]
-        for student, title, _, _ in ENTRIES
+        mistake_ids[title][0]
+        for student, title, _, _, _ in ENTRIES
         if student == "Demo P6"
     ]
     paper_id = store.save_paper("Demo P6", paper, source_mistake_ids=p6_ids, db_path=db)

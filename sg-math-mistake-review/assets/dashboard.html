@@ -43,6 +43,7 @@
   </div>
 
   <div class="stat-grid">{{STATS}}</div>
+  {{TIME_CHART}}
 
   <nav class="sheet-tabs dashboard-tabs" role="tablist" aria-label="错题本板块">
     <button id="tab-mistakes" class="sheet-tab" type="button" role="tab" aria-selected="true"
@@ -54,11 +55,6 @@
             aria-controls="panel-topics" tabindex="-1" data-panel="topics"
             style="--tab-bg: var(--teal-soft); --tab-on: var(--teal);">
       考点
-    </button>
-    <button id="tab-llm" class="sheet-tab" type="button" role="tab" aria-selected="false"
-            aria-controls="panel-llm" tabindex="-1" data-panel="llm"
-            style="--tab-bg: var(--purple-soft); --tab-on: var(--purple);">
-      给大模型
     </button>
     <button id="tab-papers" class="sheet-tab" type="button" role="tab" aria-selected="false"
             aria-controls="panel-papers" tabindex="-1" data-panel="papers"
@@ -108,16 +104,6 @@
     </div>
   </section>
 
-  <section id="panel-llm" class="dashboard-panel" role="tabpanel" aria-labelledby="tab-llm">
-    <p class="panel-lead">这里汇总了全部错题的题目、错因、考点和复习结果。复制摘要给大模型，或下载 JSON 做离线分析。</p>
-    <div class="brief-toolbar">
-      <button id="copy-brief" class="btn btn-good" type="button">复制摘要</button>
-      <a class="btn btn-ghost" href="{{EXPORT_JSON_HREF}}">下载 JSON</a>
-      <a class="btn btn-ghost" href="{{EXPORT_MD_HREF}}">下载 Markdown</a>
-    </div>
-    <textarea id="llm-brief" class="brief-text" readonly aria-label="给大模型的错题摘要">{{BRIEF}}</textarea>
-  </section>
-
   <section id="panel-papers" class="dashboard-panel" role="tabpanel" aria-labelledby="tab-papers">
     <p class="panel-lead">把当前学生的薄弱考点交给模型出一份约 5 题、30 分钟的针对性练习卷。生成后会自动保存到本机 SQLite，并打开可打印的考卷页。</p>
 
@@ -165,7 +151,7 @@
 
   <footer class="app-footer">
     <p>数据库：<code>{{DB_PATH}}</code></p>
-    <p>数据默认只保存在这台电脑。只有你主动复制、下载，或点击「一键生成考卷」时，内容才会发往你配置的模型 API。</p>
+    <p>数据默认只保存在这台电脑。只有你主动下载，或点击「一键生成考卷」时，内容才会发往你配置的模型 API。</p>
     <p>启动本地应用：<code>python3 scripts/study_app.py</code>（或 <code>python3 scripts/study_app.py --open</code> 自动打开浏览器）</p>
   </footer>
 </main>
@@ -250,31 +236,6 @@
     });
   }
 
-  function initBriefCopy() {
-    var button = document.getElementById("copy-brief");
-    var brief = document.getElementById("llm-brief");
-    if (!button || !brief) return;
-    button.addEventListener("click", function () {
-      var text = brief.value;
-      function done(ok) {
-        var original = "复制摘要";
-        button.textContent = ok ? "已复制 ✓" : "请手动选择复制";
-        window.setTimeout(function () { button.textContent = original; }, 1400);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
-          brief.focus();
-          brief.select();
-          done(false);
-        });
-      } else {
-        brief.focus();
-        brief.select();
-        done(false);
-      }
-    });
-  }
-
   function initPaperGeneration() {
     var button = document.getElementById("generate-paper");
     var message = document.getElementById("paper-message");
@@ -328,7 +289,6 @@
     initDashboardTabs();
     initMistakeFilters();
     initStudentPicker();
-    initBriefCopy();
     initPaperGeneration();
   });
 })();

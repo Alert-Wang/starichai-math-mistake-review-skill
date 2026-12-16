@@ -189,9 +189,10 @@ extracted question, diagnosis, insight, answer and practice questions, level/top
 timestamps and review results. Use a local nickname, not a full legal name; the sheet itself remains
 anonymous.
 
-- `python3 <this skill's folder>/scripts/study_app.py --open` — local dashboard with mistakes,
-  topic/skill summaries, a copyable brief for an offline LLM and a "考卷" tab. It listens on
-  `127.0.0.1:8765` by default. It does not call a model until the operator clicks the generate button.
+- `python3 <this skill's folder>/scripts/study_app.py --open` — local dashboard with a compact
+  three-column mistake grid, a 14-day mistake time chart, topic/skill summaries, downloadable
+  JSON/Markdown briefs and a "考卷" tab. It listens on `127.0.0.1:8765` by default. It does not
+  call a model until the operator clicks the generate button.
 - `python3 <this skill's folder>/scripts/mistake_store.py list --student "<alias>"` — list saved mistakes.
 - `python3 <this skill's folder>/scripts/mistake_store.py brief --student "<alias>" --out brief.md` —
   Markdown brief with totals, weak topics/skills, every mistake and a suggested LLM prompt.
@@ -233,8 +234,8 @@ is not the right tool for a multi-question paper.
 - `references/output-template.md` — the body structure and a complete example.
 - `scripts/build_worksheet.py` — checks the body, builds the interactive HTML page and optionally records it in SQLite.
 - `scripts/mistake_store.py` — SQLite schema, parsing, summaries, briefs and JSON export.
-- `scripts/study_app.py` — local dashboard/server with review buttons and the LLM brief.
+- `scripts/study_app.py` — local dashboard/server with review buttons, mistake time chart and briefs.
 - `scripts/paper_generator.py` — OpenAI-compatible model config, targeted-paper prompt, API call and validation.
 - `assets/template.html`, `assets/memphis.css` — page shell, tab/keyboard/print behaviour and Memphis theme.
-- `assets/dashboard.html`, `assets/app.css` — local dashboard markup, filtering, copy-to-LLM and its styles.
+- `assets/dashboard.html`, `assets/app.css` — local dashboard markup, filtering, time chart and its styles.
 - `assets/paper.html`, `assets/paper.css` — paper-styled targeted exam sheet, handwritten ink answer key and print actions.

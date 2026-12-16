@@ -1,0 +1,79 @@
+<header class="sheet-meta">
+  <p class="tag">Sec 4 · G3 A-Math</p>
+  <p class="tag">Algebra · Logarithms</p>
+  <p class="tag">2 marks</p>
+</header>
+
+<section id="question">
+  <h2>1. The question</h2>
+  <div class="question-box">
+    <p>Solve \(\log_2(x+3)=4\). <span class="marks">[2]</span></p>
+  </div>
+</section>
+
+<section id="topic">
+  <h2>2. Topic</h2>
+  <p>Algebra → Logarithms → solving a logarithmic equation.</p>
+  <p>Skill tested: rewriting \(\log_a N=b\) as \(a^b=N\).</p>
+</section>
+
+<section id="diagnosis">
+  <h2>3. What went wrong</h2>
+  <div class="oops">
+    <p>You wrote \(x+3 = 2 \times 4 = 8\), then \(x=5\).</p>
+    <p>A logarithm is an exponent. The statement \(\log_2(x+3)=4\) means \(2^4=x+3\), not \(2 \times 4=x+3\). Test \(x=5\): \(\log_2(5+3)=\log_2 8=3\), because \(2^3=8\), not 4.</p>
+  </div>
+  <p>You isolated x correctly after writing \(x+3=8\). The step that needs checking is changing the logarithm into an exponential equation.</p>
+</section>
+
+<section id="insight">
+  <h2>4. Key insight</h2>
+  <p class="insight">\(\log_a N=b\) is the same as \(a^b=N\). The base of the logarithm becomes the base of the power.</p>
+</section>
+
+<section id="solution">
+  <h2>5. Worked solution</h2>
+  <ol class="working">
+    <li>\(\log_2(x+3)=4\)</li>
+    <li>\(x+3=2^4\) <span class="reason">(rewrite in exponential form)</span></li>
+    <li>\(x+3=16\)</li>
+    <li>\(x=13\)</li>
+  </ol>
+  <p>Check: \(13+3=16\), and \(\log_2 16=4\) because \(2^4=16\). ✓</p>
+  <p class="answer">\(x=13\)</p>
+</section>
+
+<section id="practice">
+  <h2>6. Try these</h2>
+
+  <article class="practice-q">
+    <h3>Practice 1</h3>
+    <p>Solve \(\log_3(x+2)=2\). <span class="marks">[2]</span></p>
+    <details>
+      <summary>Show solution</summary>
+      <ol class="working">
+        <li>\(x+2=3^2\)</li>
+        <li>\(x+2=9\)</li>
+        <li>\(x=7\)</li>
+      </ol>
+      <p>Check: \(\log_3(7+2)=\log_3 9=2\). ✓</p>
+      <p class="answer">\(x=7\)</p>
+    </details>
+  </article>
+
+  <article class="practice-q">
+    <h3>Practice 2</h3>
+    <p>Solve \(\log_5(2x-1)=1\). <span class="marks">[2]</span></p>
+    <details>
+      <summary>Show solution</summary>
+      <ol class="working">
+        <li>\(2x-1=5^1\)</li>
+        <li>\(2x-1=5\)</li>
+        <li>\(2x=6\)</li>
+        <li>\(x=3\)</li>
+      </ol>
+      <p>Check: \(\log_5(2(3)-1)=\log_5 5=1\). ✓</p>
+      <p class="answer">\(x=3\)</p>
+    </details>
+  </article>
+</section>

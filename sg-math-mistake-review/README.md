@@ -75,11 +75,10 @@ python3 scripts/build_worksheet.py --title "Fraction of a remainder" --body body
 python3 scripts/study_app.py --open
 ```
 
-浏览器会打开 `http://127.0.0.1:8765/`。看板有「错题 / 考点 / 给大模型 / 考卷」四个 tab：
+浏览器会打开 `http://127.0.0.1:8765/`。看板有「错题 / 考点 / 考卷」三个 tab，顶部有最近 14 天的错题时间分布柱状图：
 
-- **错题**：搜索、按复习状态筛选；打开单题复习单后可按 **Got it** 或 **Needs practice**，结果写回 SQLite。
+- **错题**：三列卡片网格，搜索、按复习状态筛选；打开单题复习单后可按 **Got it** 或 **Needs practice**，结果写回 SQLite。
 - **考点**：按技能和主题统计已掌握 / 待加强 / 未复习，优先显示待加强最多的项目。
-- **给大模型**：把全部错题的 Markdown 摘要复制给大模型，或下载 JSON / Markdown 做离线分析。
 - **考卷**：选中学生后点「一键生成考卷」，模型会根据薄弱考点生成 5 题左右的针对性练习卷；生成结果自动存入 SQLite，并打开独立的仿纸质考卷页。
 
 命令行也可以直接取摘要：
@@ -89,7 +88,7 @@ python3 scripts/mistake_store.py brief --student "Child A" --out brief.md
 python3 scripts/mistake_store.py export --student "Child A" --out mistakes.json
 ```
 
-看板只监听 `127.0.0.1`。只有你主动复制/下载，或点击「一键生成考卷」时，内容才会发往你配置的模型接口。
+看板只监听 `127.0.0.1`。只有你主动下载，或点击「一键生成考卷」时，内容才会发往你配置的模型接口。
 
 ### 一键出卷的模型设置
 
@@ -113,7 +112,7 @@ export SG_MISTAKE_LLM_API_KEY="your-api-key"   # 或 DEEPSEEK_API_KEY
 
 ### 本地演示数据
 
-仓库根目录提供了一份可重建的模拟数据（4 个学生、8 道错题、1 份 mock 考卷）：
+仓库根目录提供了一份可重建的模拟数据（5 个学生、13 道错题、1 份 mock 考卷）：
 
 ```bash
 python3 examples/sg-demo/seed.py --db examples/sg-demo/demo.db

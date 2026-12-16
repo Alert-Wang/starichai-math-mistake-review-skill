@@ -33,6 +33,9 @@ import build_worksheet  # noqa: E402
 import mistake_store as store  # noqa: E402
 import paper_generator  # noqa: E402
 
+TIME_CHART_DAYS = 14
+TIME_CHART_BAR_HEIGHT = 96
+
 
 def _esc(value):
     return html.escape(str(value or ""), quote=True)
@@ -46,6 +49,18 @@ def _local_time(value):
         return parsed.astimezone().strftime("%Y-%m-%d %H:%M")
     except ValueError:
         return str(value)
+
+
+def _local_date(value):
+    if not value:
+        return None
+    try:
+        parsed = _dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=_dt.timezone.utc)
+    return parsed.astimezone().date()
 
 
 def _student_query(student):
@@ -178,6 +193,19 @@ SUPERSCRIPT_MAP = str.maketrans(
     "0123456789+-=()n",
     "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ",
 )
+SUBSCRIPT_RE = re.compile(r"_(?:\{([^{}]+)\}|([0-9A-Za-z]))")
+SUBSCRIPT_MAP = str.maketrans(
+    "0123456789+-=()aehklmnopstx",
+    "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕₖₗₘₙₒₚₛₜₓ",
+)
+SUBSCRIPT_CHARS = set("0123456789+-=()aehklmnopstx")
+
+
+def _plain_subscript(match):
+    value = match.group(1) or match.group(2) or ""
+    if all(char in SUBSCRIPT_CHARS for char in value):
+        return value.translate(SUBSCRIPT_MAP)
+    return value
 
 
 def _plain_preview(text):
@@ -193,6 +221,10 @@ def _plain_preview(text):
         ("\\leqslant", "≤"), ("\\geqslant", "≥"), ("\\le", "≤"), ("\\ge", "≥"),
         ("\\lt", "<"), ("\\gt", ">"), ("\\angle", "∠"), ("^\\circ", "°"),
         ("\\ldots", "…"), ("\\dots", "…"), ("\\sqrt", "√"),
+        ("\\log", "log"), ("\\ln", "ln"), ("\\sin", "sin"), ("\\cos", "cos"), ("\\tan", "tan"),
+        ("\\pi", "π"), ("\\theta", "θ"), ("\\alpha", "α"), ("\\beta", "β"),
+        ("\\infty", "∞"), ("\\pm", "±"), ("\\neq", "≠"), ("\\ne", "≠"), ("\\approx", "≈"),
+        ("\\rightarrow", "→"), ("\\Rightarrow", "⇒"), ("\\to", "→"), ("\\%", "%"),
     ):
         text = text.replace(source, target)
     text = re.sub(r"\\text\s*\{([^{}]*)\}", r"\1", text)
@@ -201,6 +233,7 @@ def _plain_preview(text):
         lambda match: match.group(1).translate(SUPERSCRIPT_MAP),
         text,
     )
+    text = SUBSCRIPT_RE.sub(_plain_subscript, text)
     return text.replace("{", "").replace("}", "")
 
 
@@ -237,6 +270,105 @@ def _render_stats(totals):
         % (css_class, number, _esc(label))
         for css_class, number, label in cards
     )
+
+
+def _time_chart_rows(mistakes, today=None, days=TIME_CHART_DAYS):
+    today = today or _dt.datetime.now().astimezone().date()
+    start = today - _dt.timedelta(days=days - 1)
+    buckets = {}
+    for item in mistakes or []:
+        day = _local_date(item.get("created_at"))
+        if day is None or day < start or day > today:
+            continue
+        bucket = buckets.setdefault(
+            day, {"total": 0, "got_it": 0, "needs_practice": 0, "unreviewed": 0}
+        )
+        bucket["total"] += 1
+        result = item.get("latest_result")
+        if result in ("got_it", "needs_practice"):
+            bucket[result] += 1
+        else:
+            bucket["unreviewed"] += 1
+    rows = []
+    for offset in range(days):
+        day = start + _dt.timedelta(days=offset)
+        counts = buckets.get(day) or {
+            "total": 0, "got_it": 0, "needs_practice": 0, "unreviewed": 0,
+        }
+        rows.append({"date": day, "total": counts["total"], "got_it": counts["got_it"],
+                     "needs_practice": counts["needs_practice"],
+                     "unreviewed": counts["unreviewed"]})
+    return rows
+
+
+def _render_time_chart(mistakes, student=None, today=None):
+    rows = _time_chart_rows(mistakes, today=today)
+    window_total = sum(row["total"] for row in rows)
+    max_total = max((row["total"] for row in rows), default=0)
+    scope = _esc(student or "全部学生")
+    subtitle = "最近 %d 天 · %s · 共 %d 道" % (TIME_CHART_DAYS, scope, window_total)
+    legend = (
+        '<div class="chart-legend" aria-hidden="true">'
+        '<span><i class="chart-key chart-key-got"></i>已掌握</span>'
+        '<span><i class="chart-key chart-key-needs"></i>待加强</span>'
+        '<span><i class="chart-key chart-key-new"></i>未复习</span>'
+        "</div>"
+    )
+    if not max_total:
+        body = (
+            '<p class="time-chart-empty">最近 %d 天还没有错题记录。生成复习单后，'
+            "这里会显示每天的数量和复习状态。</p>" % TIME_CHART_DAYS
+        )
+    else:
+        scale = TIME_CHART_BAR_HEIGHT / max_total
+        columns = []
+        for row in rows:
+            day = row["date"]
+            label = "%d/%d" % (day.month, day.day)
+            segments = []
+            active = []
+            for key, name, css_class in (
+                ("got_it", "已掌握", "chart-seg-got"),
+                ("needs_practice", "待加强", "chart-seg-needs"),
+                ("unreviewed", "未复习", "chart-seg-new"),
+            ):
+                count = row[key]
+                if count:
+                    segments.append(
+                        '<span class="chart-seg %s" style="height:%.2fpx"></span>'
+                        % (css_class, count * scale)
+                    )
+                    active.append("%s %d" % (name, count))
+            detail = ("（%s）" % "，".join(active)) if active else ""
+            tooltip = "%s：%d 道%s" % (day.isoformat(), row["total"], detail)
+            bar = (
+                '<div class="chart-bar">%s</div>' % "".join(segments)
+                if row["total"] else ""
+            )
+            columns.append(
+                '<div class="chart-col" title="%s" aria-label="%s">'
+                '<div class="chart-bar-area">%s</div>'
+                '<span class="chart-label">%s</span>'
+                "</div>"
+                % (_esc(tooltip), _esc(tooltip), bar, label)
+            )
+        aria_label = (
+            "最近 %d 天错题时间分布，共 %d 道，单日最多 %d 道。"
+            % (TIME_CHART_DAYS, window_total, max_total)
+        )
+        body = (
+            '<div class="chart-bars" role="img" aria-label="%s">%s</div>'
+            % (_esc(aria_label), "".join(columns))
+        )
+    return (
+        '<section id="time-chart" class="time-chart" aria-labelledby="time-chart-title">'
+        '<div class="time-chart-head"><div>'
+        '<h2 class="time-chart-title" id="time-chart-title">错题时间分布</h2>'
+        '<p class="time-chart-sub">%s</p>'
+        "</div>%s</div>"
+        "%s"
+        "</section>"
+    ) % (subtitle, legend if max_total else "", body)
 
 
 def _render_topic_rows(rows, kind):
@@ -312,6 +444,7 @@ def _render_mistake_cards(mistakes):
         status_class = _status_class(result)
         status_label = _status_label(result)
         question = re.sub(r"\s+", " ", _plain_preview(item.get("question_text") or "")).strip()
+        skill = re.sub(r"\s+", " ", _plain_preview(item.get("skill_tested") or "未记录")).strip()
         tags = []
         level = " · ".join(part for part in (item.get("level"), item.get("track")) if part)
         topic = " → ".join(part for part in (item.get("strand"), item.get("topic")) if part)
@@ -319,8 +452,7 @@ def _render_mistake_cards(mistakes):
             tags.append(level)
         if topic:
             tags.append(topic)
-        if item.get("marks"):
-            tags.append(item["marks"])
+        tags = tags[:2]
         tags_html = "".join('<span class="mc-tag">%s</span>' % _esc(tag) for tag in tags)
         search_text = " ".join(
             str(value or "")
@@ -330,38 +462,46 @@ def _render_mistake_cards(mistakes):
                 item.get("student_name"),
             )
         ).lower()
-        review_note = (
-            "最近复习：" + _local_time(item["latest_review_at"])
+        created_date = _local_time(item.get("created_at"))[:10]
+        reviewed_date = (
+            _local_time(item["latest_review_at"])[:10]
             if item.get("latest_review_at")
-            else "还没有复习记录"
+            else ""
+        )
+        review_note = (" · 复习 " + reviewed_date) if reviewed_date else ""
+        marks_html = (
+            '<span class="mc-marks">%s</span>' % _esc(item.get("marks"))
+            if item.get("marks") else ""
         )
         cards.append(
             """
             <article class="mistake-card" data-status="%s" data-search="%s">
-              <div class="mc-head">
-                <h3 class="mc-title"><a href="/mistake/%d">%s</a></h3>
+              <div class="mc-top">
                 <span class="status-pill status-%s">%s</span>
+                %s
               </div>
+              <h3 class="mc-title"><a href="/mistake/%d">%s</a></h3>
               <div class="mc-tags">%s</div>
               <p class="mc-question">%s</p>
               <p class="mc-skill"><strong>考点：</strong>%s</p>
               <div class="mc-footer">
-                <span class="mc-date">记录 %s · %s</span>
-                <a class="btn btn-ghost" href="/mistake/%d">打开复习单 →</a>
+                <span class="mc-date">记录 %s%s</span>
+                <a class="mc-open" href="/mistake/%d">打开 →</a>
               </div>
             </article>
             """
             % (
                 _esc(status_class),
                 _esc(search_text),
-                item["id"],
-                _esc(item.get("title")),
                 _esc(status_class),
                 _esc(status_label),
+                marks_html,
+                item["id"],
+                _esc(item.get("title")),
                 tags_html,
                 _esc(question),
-                _esc(item.get("skill_tested") or "未记录"),
-                _esc(_local_time(item.get("created_at"))),
+                _esc(skill),
+                _esc(created_date),
                 _esc(review_note),
                 item["id"],
             )
@@ -386,7 +526,6 @@ def render_dashboard(db_path=None, student=None):
         student = None
     summary = store.get_summary(student=student, db_path=db_path)
     mistakes = store.list_mistakes(student=student, db_path=db_path)
-    brief = store.brief_markdown(student=student, db_path=db_path)
     papers = store.list_papers(student=student, db_path=db_path)
     config = paper_generator.load_config()
     total = int(summary["totals"].get("total", 0))
@@ -428,11 +567,11 @@ def render_dashboard(db_path=None, student=None):
         "EXPORT_JSON_HREF": _esc("/export.json" + query),
         "EXPORT_MD_HREF": _esc("/export.md" + query),
         "STATS": _render_stats(summary["totals"]),
+        "TIME_CHART": _render_time_chart(mistakes, student=student),
         "TOTAL_COUNT": str(summary["totals"].get("total", 0)),
         "MISTAKE_CARDS": _render_mistake_cards(mistakes),
         "SKILL_ROWS": _render_topic_rows(summary["skills"], "skill"),
         "TOPIC_ROWS": _render_topic_rows(summary["topics"], "topic"),
-        "BRIEF": _esc(brief),
         "DB_PATH": _esc(str(store._db_path(db_path))),
         "PAPER_COUNT": str(len(papers)),
         "PAPER_ROWS": _render_paper_rows(papers),

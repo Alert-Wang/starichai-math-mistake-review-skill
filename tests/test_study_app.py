@@ -51,13 +51,44 @@ class DashboardRenderTest(unittest.TestCase):
         self.assertIn("Fraction of a remainder", page)
         self.assertIn('id="panel-mistakes"', page)
         self.assertIn('id="panel-topics"', page)
-        self.assertIn('id="panel-llm"', page)
         self.assertIn('id="panel-papers"', page)
         self.assertIn('id="tab-papers"', page)
+        self.assertNotIn('id="panel-llm"', page)
+        self.assertNotIn("给大模型", page)
+        self.assertIn('class="time-chart"', page)
+        self.assertIn("错题时间分布", page)
+        self.assertIn("chart-bar", page)
         self.assertIn("/mistake/%d" % self.mistake_id, page)
         self.assertIn("memphis", page.lower())
         self.assertIn("selected>Child A", page)
-        self.assertIn("Suggested prompt for the LLM", page)
+
+    def test_time_chart_groups_recent_mistakes_by_day_and_status(self):
+        now = study_app._dt.datetime.now().astimezone()
+        today = now.date()
+        yesterday = today - study_app._dt.timedelta(days=1)
+        older = now - study_app._dt.timedelta(days=20)
+        rows = study_app._time_chart_rows(
+            [
+                {"created_at": (now - study_app._dt.timedelta(days=1)).isoformat(),
+                 "latest_result": "got_it"},
+                {"created_at": (now - study_app._dt.timedelta(days=1)).isoformat(),
+                 "latest_result": "needs_practice"},
+                {"created_at": (now - study_app._dt.timedelta(days=1)).isoformat(),
+                 "latest_result": None},
+                {"created_at": now.isoformat(), "latest_result": "needs_practice"},
+                {"created_at": older.isoformat(), "latest_result": "got_it"},
+            ],
+            today=today,
+        )
+        self.assertEqual(len(rows), study_app.TIME_CHART_DAYS)
+        self.assertEqual(rows[-2]["date"], yesterday)
+        self.assertEqual(rows[-2]["total"], 3)
+        self.assertEqual(rows[-2]["got_it"], 1)
+        self.assertEqual(rows[-2]["needs_practice"], 1)
+        self.assertEqual(rows[-2]["unreviewed"], 1)
+        self.assertEqual(rows[-1]["total"], 1)
+        self.assertEqual(sum(row["total"] for row in rows), 4)
+        self.assertNotIn(older.date(), [row["date"] for row in rows])
 
     def test_sheet_has_app_bar_and_interactive_script(self):
         page = study_app.render_sheet(store.get_mistake(self.mistake_id, db_path=self.db), db_path=self.db)
@@ -89,6 +120,11 @@ class DashboardRenderTest(unittest.TestCase):
         self.assertEqual(study_app._plain_preview(r"\(\frac{2}{5}\) of the cards"), "2/5 of the cards")
         self.assertNotIn("\\frac", study_app._plain_preview(r"\(\frac{1}{3}\)"))
         self.assertEqual(study_app._plain_preview(r"\((2x+1)^3\)"), "(2x+1)³")
+        self.assertEqual(study_app._plain_preview(r"Solve \(\log_2(x+3)=4\)."), "Solve log₂(x+3)=4.")
+        self.assertEqual(
+            study_app._plain_preview(r"using \(\frac{1}{2} \times \text{base} \times \text{height}\)"),
+            "using 1/2 × base × height",
+        )
 
     def test_papers_tab_guards_generation_without_a_model(self):
         page = study_app.render_dashboard(db_path=self.db, student="Child A")
